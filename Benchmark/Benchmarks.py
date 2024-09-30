@@ -46,13 +46,13 @@ class Benchmarks(ABC):
         for file in dirs:
             if ".json" in file:
                 res = json_loader(os.path.join(root, file))
-                print("Model outputs checked for file before removal: ", file, "result res", len(res))
+                print("Model outputs checked for file before removal: ", file, "results res", len(res))
                 for item in res:
                     if item['model_outputs'] is not None:
                         continue
                     else:
                         res.remove(item)
-                print("Model outputs checked for file: ", file, "result res", len(res))
+                print("Model outputs checked for file: ", file, "results res", len(res))
                 write_jsonl(sorted(res, key=lambda x: int(x["guid"].split('-')[1])), os.path.join(root, file), mode="w+")
 
 

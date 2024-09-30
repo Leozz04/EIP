@@ -186,7 +186,7 @@ def self_check(self, result_dir, model_n):
     new_test_examples = []
     model_output_path = os.path.join(result_dir, f"{model_n}_res.json")
     if os.path.exists(model_output_path):
-        self.logger.info(f"Found existing result file for model-{model_n}, running through question check on {model_output_path}")
+        self.logger.info(f"Found existing results file for model-{model_n}, running through question check on {model_output_path}")
         results = load_json(model_output_path)
         for curr in tqdm(self.examples['val']):
             if not check_exist(curr.guid, results, self.logger):
@@ -196,7 +196,7 @@ def self_check(self, result_dir, model_n):
             self.logger.info("All questions have existing answers")
             return
     else:
-        self.logger.info(f"No existing result file found, running from scratch on model-{model_n}")
+        self.logger.info(f"No existing results file found, running from scratch on model-{model_n}")
         return
     return new_test_examples
 ```
@@ -389,7 +389,7 @@ def self_check(self, result_dir, model_n):
     new_test_examples = []
     model_output_path = os.path.join(result_dir, f"{model_n}_res.json")
     if os.path.exists(model_output_path):
-        self.logger.info(f"Found existing result file for model-{model_n}, running through question check on {model_output_path}")
+        self.logger.info(f"Found existing results file for model-{model_n}, running through question check on {model_output_path}")
         results = load_json(model_output_path)
         for curr in tqdm(self.examples['val']):
             if not check_exist(curr.guid, results, self.logger):
@@ -399,7 +399,7 @@ def self_check(self, result_dir, model_n):
             self.logger.info("All questions have existing answers")
             return
     else:
-        self.logger.info(f"No existing result file found, running from scratch on model-{model_n}")
+        self.logger.info(f"No existing results file found, running from scratch on model-{model_n}")
         return
     return new_test_examples
 ```

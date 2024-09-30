@@ -78,7 +78,7 @@ class Hellaswag_Dataset(Benchmarks):
         new_test_examples = []
         model_output_path = os.path.join(result_dir, f"{model_n}_res.json")
         if os.path.exists(model_output_path):
-            self.logger.info(f"Found existed result file for model-{model_n}, running through question check on {model_output_path}")
+            self.logger.info(f"Found existed results file for model-{model_n}, running through question check on {model_output_path}")
             results = json_loader(model_output_path)
             for curr in tqdm(self.examples['val']):
                 if not check_exist(curr.guid, results, self.logger):
@@ -89,7 +89,7 @@ class Hellaswag_Dataset(Benchmarks):
                 self.logger.info("All questions have existing answers")
                 return
         else:
-            self.logger.info(f"No existing result file found, running from scratch on model-{model_n}")
+            self.logger.info(f"No existing results file found, running from scratch on model-{model_n}")
             return
         return new_test_examples
 
@@ -114,7 +114,7 @@ def check_exist(q_id, results, logger):
             elif each["pred"] == None or each["model_output"] == None:
                 return False
             else:
-                logger.info("No result in existing result, error")
+                logger.info("No results in existing results, error")
                 return False
 
     return False
