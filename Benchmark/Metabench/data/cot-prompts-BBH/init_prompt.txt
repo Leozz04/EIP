@@ -1,0 +1,3 @@
+You are going to solve {@} (with step) about {$}. Think step by step and then finish your answer with "answer is (X)" where X is the correct answer. Output the process and answer ONLY ONCE
+The following few question are some example question with example problem-solving solution attached for your reference, only the last question are for you to solve.
+

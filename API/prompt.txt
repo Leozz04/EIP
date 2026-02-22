@@ -1,0 +1,108 @@
+{\rtf1\ansi\ansicpg936\cocoartf2820
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;\f1\fnil\fcharset0 Menlo-Regular;}
+{\colortbl;\red255\green255\blue255;\red89\green158\blue96;\red23\green23\blue26;\red195\green123\blue90;
+}
+{\*\expandedcolortbl;;\csgenericrgb\c34902\c61961\c37647;\csgenericrgb\c9020\c9020\c10196;\csgenericrgb\c76471\c48235\c35294;
+}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
+
+\f0\fs26 \cf2 \cb3 """\
+\
+\cf4 \\t\cf2 extbf\{Markov Chain\}. The adjacency matrices \\(A\\) and \\(\\hat\{A\}\\) encode directional interactions, yet lack inherent normalization for probabilistic interpretation.\cf4 \\\\\cf2 \
+We bridge this gap by constructing a two-phase Markov process that formalizes the bidirectional weight propagation through stochastic transitions. This formulation emerges naturally from two observations: 1) The \cf4 \\t\cf2 extbf\{discrete-time transitions\} mirror the alternating evaluation paradigm where model competencies and question difficulties mutually inform each other through successive refinement and 2) The \cf4 \\t\cf2 extbf\{stationary distribution\} provides mathematical guarantees for reconciling circular dependencies in the feedback loop.\cf4 \\\\\cf2 \
+Concretely, each edge in \\(\\mathcal\{G\}\\) (either \\(q_i \cf4 \\t\cf2 o m_j\\) or \\(m_j \cf4 \\t\cf2 o q_i\\)) becomes a directed link for probability flow, encoding the notion that \\emph\{difficulty\} should propagate from strong models\'92 failures, while \\emph\{competency\} propagates from hard questions\'92 successes. By iteratively applying these transitions, the chain eventually reaches a stationary distribution of who-failed-what and who-solved-what. \cf4 \\\\\cf2 \
+Two stochastic matrices were constructed to reflect the edge transitions: 1) \cf4 \\t\cf2 extbf\{Competency Transition\}. Define:\
+$P_\{Q \cf4 \\t\cf2 o M\} \\;\\in\\;\\mathbb\{R\}^\{Q\cf4 \\t\cf2 imes M\}$ to be a row-stochastic matrix. It is expressed as\
+\cf4 \\b\cf2 egin\{align\}\
+       P_\{Q \cf4 \\t\cf2 o M\} = \cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})^\{-1\}A\
+\\end\{align\}\
+ Where the \\(q\\)-th diagonal element of \\(\cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})\\) is equal to \\(S(q)\\).\
+Thus, given we are at question $q$, we jump to model $m$ with probability proportional to whether $m$ solved $q$ correctly. 2) \cf4 \\t\cf2 extbf\{Failure Transition\}. We form another row-stochastic matrix $P_\{M \cf4 \\t\cf2 o Q\}\\in\\mathbb\{R\}^\{M \cf4 \\t\cf2 imes Q\}$, where:\
+\cf4 \\b\cf2 egin\{align\}\
+    P_\{M \cf4 \\t\cf2 o Q\} = \cf4 \\t\cf2 ext\{diag\}(\\hat\{A\}\\mathbf\{1\}_\{Q\})^\{-1\}\\hat\{A\}\
+\\end\{align\}\
+Where the \\(m\\)-th diagonal element of \\(\cf4 \\t\cf2 ext\{diag\}(\\hat\{A\}\\mathbf\{1\}_\{Q\})\\) is equal to \\(F(m)\\). From a model~$m$, the chain transitions to question~$q$ with probability proportional to $m$'s failure on $q$.\
+\
+\cf4 \\n\cf2 oindent\
+\cf4 \\t\cf2 extbf\{Bipartite Random Walk.\}\\quad\
+By combining these two transitions, we obtain an \\emph\{alternating\} walk:\
+\\[\
+q \\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{success\}\} m\
+\\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{failure\}\} q'\
+\\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{success\}\} m' \\;\\cdots\
+\\]\
+\
+\
+Hence a single iteration of going from $\\mathcal\{Q\}$ back to $\\mathcal\{Q\}$ effectively applies the composite matrix\
+\\(\
+  P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \cf4 \\t\cf2 imes P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op\
+\\)\
+to question-level distributions (or, symmetrically, from $\\mathcal\{M\}$ back to $\\mathcal\{M\}$).\
+We therefore expect a unique \\emph\{stationary distribution\} $(\\pi_Q,\\pi_M)$ that balances these transitions. However, a straightforward two-step Markov chain on a bipartite graph may suffer from 2-cycle periodicity, preventing convergence to a unique stationary distribution.\
+\
+Let \\( \\pi_M \\in \\mathbb\{R\}^\{M\} \\) and \\( \\pi_Q \\in \\mathbb\{R\}^\{Q\} \\) denote the competency and difficulty score vectors, respectively. These vectors emerge as the stationary distribution of the bipartite random walk, satisfying the coupled equations:\
+\cf4 \\b\cf2 egin\{align\}\
+    \\pi_M = P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q, \\quad \\pi_Q = P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M\
+\\end\{align\}\
+Substituting yields the eigenvalue problems:\
+\cf4 \\b\cf2 egin\{align\}\
+    \\pi_M &= (P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op) \\pi_M \\label\{eq:eigen_m\} \cf4 \\\\\
+    \cf2 \\pi_Q &= (P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op) \\pi_Q \\label\{eq:eigen_q\}\
+\\end\{align\}\
+Thus, \\( \\pi_M \\) and \\( \\pi_Q \\) correspond to the dominant eigenvectors of the compound matrices \\( P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\) and \\( P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\), respectively.\
+\
+\cf4 \\t\cf2 extbf\{Iterative Computation\}. We compute the stationary distribution via power iteration:\
+\cf4 \\b\cf2 egin\{align\}\
+    \\pi_Q^\{(t+1)\} &= \cf4 \\a\cf2 lpha P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M^\{(t)\} + (1-\cf4 \\a\cf2 lpha)\cf4 \\f\cf2 rac\{\\mathbf\{1\}_Q\}\{Q\} \\label\{eq:iter_q\} \cf4 \\\\\
+    \cf2 \\pi_M^\{(t+1)\} &= \cf4 \\a\cf2 lpha P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q^\{(t+1)\} + (1-\cf4 \\a\cf2 lpha)\cf4 \\f\cf2 rac\{\\mathbf\{1\}_M\}\{M\} \\label\{eq:iter_m\}\
+\\end\{align\}\
+where \\( \cf4 \\a\cf2 lpha \\in (0,1) \\) is a damping factor introducing uniform teleportation to all nodes. This addresses two challenges: 1) \cf4 \\t\cf2 extbf\{Periodicity\}: The bipartite structure induces 2-periodicity (\\( \\mathcal\{Q\} \cf4 \\t\cf2 o \\mathcal\{M\} \cf4 \\t\cf2 o \\mathcal\{Q\} \cf4 \\t\cf2 o \\cdots \\)), preventing convergence in vanilla power iteration. Teleportation breaks periodicity by allowing transitions between node types within a single step. 2) \cf4 \\t\cf2 extbf\{Connectivity\}: Damping ensures the chain becomes irreducible and aperiodic, guaranteeing a unique stationary distribution per the Perron-Frobenius theorem \\citep\{seneta2006non\}.\
+\
+\cf4 \\t\cf2 extbf\{Convergence\}. Let \\( \\Delta^\{(t)\} = \\|\\pi_Q^\{(t)\} - \\pi_Q^\{(t-1)\}\\|_1 + \\|\\pi_M^\{(t)\} - \\pi_M^\{(t-1)\}\\|_1 \\) measure the change between iterations. The algorithm terminates when \\( \\Delta^\{(t)\} < \\epsilon \\) for predefined tolerance \\( \\epsilon \\). For irreducible chains, convergence occurs at a geometric rate \\( O(\cf4 \\a\cf2 lpha^t) \\), typically requiring \\( \\log \cf4 \\f\cf2 rac\{1\}\{\\epsilon\} \\) iterations. An important consideration is the convergence speed in large-scale settings. In our experiments with 30 models and over 35,000 questions, we find that about 9 iterations of the bipartite propagation process are sufficient to reach a stable distribution of difficulty and competency scores. Each iteration primarily involves matrix-vector multiplications on \\(A\\) and \\(\\hat\{A\}\\), making the approach computationally feasible even with tens of thousands of questions.\
+\
+\cf4 \\t\cf2 extbf\{Interpretation\}. The stationary distribution encodes two key properties:\
+1) \cf4 \\t\cf2 extbf\{Difficulty Scores (\\( \\pi_Q \\))\}: Higher values indicate questions that disproportionately challenge competent models (those with high \\( \\pi_M \\)).\
+2) \cf4 \\t\cf2 extbf\{Competency Scores (\\( \\pi_M \\))\}: Higher values reflect models that consistently solve difficult questions (those with high \\( \\pi_Q \\)).\
+\
+This forms a closed-loop calibration where difficulty and competency scores mutually reinforce each other through the interaction graph's spectral structure.\
+\cf4 \\b\cf2 egin\{algorithm\}[t]\
+\\caption\{RankLLM Score Computation\}\
+\\label\{alg:RankLLM\}\
+\cf4 \\b\cf2 egin\{algorithmic\}[1]\
+\\Require Correct-response matrix \\( A \\in \\\{0,1\\\}^\{M \cf4 \\t\cf2 imes Q\} \\), damping \\( \cf4 \\a\cf2 lpha \\), tolerance \\( \\epsilon \\)\
+\\Ensure Difficulty scores \\( \\pi_Q \\), competency scores \\( \\pi_M \\)\
+\\State Initialize \\( \\pi_Q^\{(0)\} \\gets \\mathbf\{1\}_Q/Q \\), \\( \\pi_M^\{(0)\} \\gets \\mathbf\{1\}_M/M \\)\
+\\State Precompute \\( P_\{Q \cf4 \\t\cf2 o M\} \\gets \cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})^\{-1\}A \\), \\( P_\{M \cf4 \\t\cf2 o Q\} \\gets \cf4 \\t\cf2 ext\{diag\}((\\mathbf\{1\} - A)^\cf4 \\t\cf2 op\\mathbf\{1\}_\{Q\})^\{-1\}(\\mathbf\{1\} - A)^\cf4 \\t\cf2 op \\)\
+\\For\{\\( t = 1, 2, \\ldots \\)\}\
+    \\State \\( \\pi_Q^\{(t)\} \\gets \cf4 \\a\cf2 lpha P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M^\{(t-1)\} + (1-\cf4 \\a\cf2 lpha)\\mathbf\{1\}_Q/Q \\)\
+    \\State \\( \\pi_M^\{(t)\} \\gets \cf4 \\a\cf2 lpha P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q^\{(t)\} + (1-\cf4 \\a\cf2 lpha)\\mathbf\{1\}_M/M \\)\
+    \\If\{\\( \\|\\pi_Q^\{(t)\} - \\pi_Q^\{(t-1)\}\\|_1 + \\|\\pi_M^\{(t)\} - \\pi_M^\{(t-1)\}\\|_1 < \\epsilon \\)\}\
+        \\State \cf4 \\t\cf2 extbf\{break\}\
+    \\EndIf\
+\\EndFor\
+\\State \\Return \\( \\pi_Q \\gets \\pi_Q^\{(t)\} \\), \\( \\pi_M \\gets \\pi_M^\{(t)\} \\)\
+\\end\{algorithmic\}\
+\\end\{algorithm\}\
+\
+\cf4 \\t\cf2 extbf\{Implementation\}. Algorithm~\cf4 \\r\cf2 ef\{alg:RankLLM\} outlines the complete procedure. The precomputation of \\( P_\{Q \cf4 \\t\cf2 o M\} \\) and \\( P_\{M \cf4 \\t\cf2 o Q\} \\) ensures each iteration runs in \\( O(|\\mathcal\{E\}|) \\) time, where \\( |\\mathcal\{E\}| \\) is the number of edges in the bipartite graph. This linear complexity enables scaling to massive benchmarks with millions of questions.\
+
+\f1 \uc0\u24863 \u35273 \u20320 \u20204 \u20063 \u27809 \u35762 \u28165 \u26970 \u12290 \u21478 \u22806 \u21487 \u33021 \u24471 
+\f0 proof
+\f1 \uc0\u36825 \u20010 
+\f0 distribution
+\f1 \uc0\u26159 
+\f0 stationary
+\f1 \uc0\u12290 \u20889 \u25104 
+\f0 theorem+sketch of proof
+\f1 \uc0\u30340 \u26684 \u24335 \u65292 \u20855 \u20307 
+\f0 proof
+\f1 \uc0\u25918 
+\f0 appendix
+\f1 \uc0\u12290 
+\f0 \
+\
+\
+\
+"""\
+}
