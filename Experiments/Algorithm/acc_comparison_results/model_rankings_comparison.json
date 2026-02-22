@@ -1,0 +1,302 @@
+[
+  {
+    "model_name": "DeepSeek-V2-Lite-Chat",
+    "rankllm_rank": 25,
+    "accuracy_rank": 21,
+    "rank_change": 4,
+    "avg_difficulty_score_incorrect": 48.92717210208952,
+    "pct_errors_in_top25_difficulty": 34.19937508025511,
+    "accuracy_score": 0.3428129395218003,
+    "rankllm_score": 30.99468573136749
+  },
+  {
+    "model_name": "Qwen2-0.5B",
+    "rankllm_rank": 24,
+    "accuracy_rank": 28,
+    "rank_change": 4,
+    "avg_difficulty_score_incorrect": 43.67257990942509,
+    "pct_errors_in_top25_difficulty": 27.543921293042867,
+    "accuracy_score": 0.19943741209563995,
+    "rankllm_score": 31.198054807202652
+  },
+  {
+    "model_name": "Qwen2.5-Math-1.5B-Instruct",
+    "rankllm_rank": 22,
+    "accuracy_rank": 26,
+    "rank_change": 4,
+    "avg_difficulty_score_incorrect": 43.8052751358634,
+    "pct_errors_in_top25_difficulty": 28.16427045232318,
+    "accuracy_score": 0.22326300984528832,
+    "rankllm_score": 33.54466519203362
+  },
+  {
+    "model_name": "Qwen2-Math-1.5B",
+    "rankllm_rank": 19,
+    "accuracy_rank": 22,
+    "rank_change": 3,
+    "avg_difficulty_score_incorrect": 47.4915212214783,
+    "pct_errors_in_top25_difficulty": 33.10940090990263,
+    "accuracy_score": 0.33842475386779186,
+    "rankllm_score": 37.08869743475814
+  },
+  {
+    "model_name": "Phi-3-small-128k",
+    "rankllm_rank": 16,
+    "accuracy_rank": 19,
+    "rank_change": 3,
+    "avg_difficulty_score_incorrect": 47.92603436030182,
+    "pct_errors_in_top25_difficulty": 33.59978683719691,
+    "accuracy_score": 0.36658227848101266,
+    "rankllm_score": 41.16870502093366
+  },
+  {
+    "model_name": "Phi-3-medium-128k",
+    "rankllm_rank": 9,
+    "accuracy_rank": 12,
+    "rank_change": 3,
+    "avg_difficulty_score_incorrect": 54.969520363407426,
+    "pct_errors_in_top25_difficulty": 43.31376765269948,
+    "accuracy_score": 0.5159774964838256,
+    "rankllm_score": 48.34851626309592
+  },
+  {
+    "model_name": "gemma-2-2b",
+    "rankllm_rank": 28,
+    "accuracy_rank": 25,
+    "rank_change": 3,
+    "avg_difficulty_score_incorrect": 45.82461170023231,
+    "pct_errors_in_top25_difficulty": 29.972050603118568,
+    "accuracy_score": 0.2351054852320675,
+    "rankllm_score": 24.71724750168024
+  },
+  {
+    "model_name": "Qwen2-1.5B",
+    "rankllm_rank": 26,
+    "accuracy_rank": 24,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 45.90182021267409,
+    "pct_errors_in_top25_difficulty": 30.17570664629488,
+    "accuracy_score": 0.26357243319268636,
+    "rankllm_score": 30.099609333424958
+  },
+  {
+    "model_name": "Llama-3.2-3B-Instruct",
+    "rankllm_rank": 29,
+    "accuracy_rank": 27,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 44.55259001700419,
+    "pct_errors_in_top25_difficulty": 29.01258642084737,
+    "accuracy_score": 0.20661040787623067,
+    "rankllm_score": 23.88465905925639
+  },
+  {
+    "model_name": "Qwen2.5-0.5B-Instruct",
+    "rankllm_rank": 27,
+    "accuracy_rank": 29,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 43.65240262469913,
+    "pct_errors_in_top25_difficulty": 27.74177899442115,
+    "accuracy_score": 0.18821378340365683,
+    "rankllm_score": 28.248895037259285
+  },
+  {
+    "model_name": "gemma-2-9b",
+    "rankllm_rank": 11,
+    "accuracy_rank": 9,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 57.49839170385809,
+    "pct_errors_in_top25_difficulty": 46.70226321218372,
+    "accuracy_score": 0.5363994374120956,
+    "rankllm_score": 45.16740570980651
+  },
+  {
+    "model_name": "Yi-1.5-9B",
+    "rankllm_rank": 18,
+    "accuracy_rank": 16,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 51.65169317039844,
+    "pct_errors_in_top25_difficulty": 37.91633624107851,
+    "accuracy_score": 0.43246132208157523,
+    "rankllm_score": 39.47175419214938
+  },
+  {
+    "model_name": "Yi-1.5-6B",
+    "rankllm_rank": 20,
+    "accuracy_rank": 18,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 49.37387750210816,
+    "pct_errors_in_top25_difficulty": 34.675999096861595,
+    "accuracy_score": 0.3770745428973277,
+    "rankllm_score": 36.71545622905772
+  },
+  {
+    "model_name": "Qwen2-7B",
+    "rankllm_rank": 12,
+    "accuracy_rank": 10,
+    "rank_change": 2,
+    "avg_difficulty_score_incorrect": 56.691399481242975,
+    "pct_errors_in_top25_difficulty": 45.42857142857143,
+    "accuracy_score": 0.5274261603375527,
+    "rankllm_score": 44.433580996303775
+  },
+  {
+    "model_name": "Llama-3.1-8B",
+    "rankllm_rank": 13,
+    "accuracy_rank": 14,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 54.8439798680826,
+    "pct_errors_in_top25_difficulty": 42.17679370292768,
+    "accuracy_score": 0.5032630098452884,
+    "rankllm_score": 44.34586177979291
+  },
+  {
+    "model_name": "gemma-2-27b",
+    "rankllm_rank": 7,
+    "accuracy_rank": 6,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 64.34070967234258,
+    "pct_errors_in_top25_difficulty": 57.70290964777948,
+    "accuracy_score": 0.6326300984528833,
+    "rankllm_score": 52.05512725295587
+  },
+  {
+    "model_name": "gemini_1.5_pro_002",
+    "rankllm_rank": 2,
+    "accuracy_rank": 3,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 74.66731246591873,
+    "pct_errors_in_top25_difficulty": 75.48661800486617,
+    "accuracy_score": 0.7687763713080169,
+    "rankllm_score": 92.8007455904917
+  },
+  {
+    "model_name": "gpt4o_mini",
+    "rankllm_rank": 5,
+    "accuracy_rank": 4,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 72.67258643428286,
+    "pct_errors_in_top25_difficulty": 72.81513041670996,
+    "accuracy_score": 0.7293108298171589,
+    "rankllm_score": 68.9155740810708
+  },
+  {
+    "model_name": "DeepSeek-Coder-V2-Lite-Instruct",
+    "rankllm_rank": 14,
+    "accuracy_rank": 13,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 55.400188491180735,
+    "pct_errors_in_top25_difficulty": 43.49928876244666,
+    "accuracy_score": 0.5056258790436006,
+    "rankllm_score": 43.58188071871156
+  },
+  {
+    "model_name": "gpt4o",
+    "rankllm_rank": 3,
+    "accuracy_rank": 2,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 79.8183076766205,
+    "pct_errors_in_top25_difficulty": 85.24904214559386,
+    "accuracy_score": 0.7944303797468354,
+    "rankllm_score": 88.32619012500663
+  },
+  {
+    "model_name": "Phi-3.5-Mini",
+    "rankllm_rank": 10,
+    "accuracy_rank": 11,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 55.85981531188667,
+    "pct_errors_in_top25_difficulty": 44.280073083043554,
+    "accuracy_score": 0.5227285513361463,
+    "rankllm_score": 46.91520203160668
+  },
+  {
+    "model_name": "Qwen2.5-1.5B-Instruct",
+    "rankllm_rank": 21,
+    "accuracy_rank": 20,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 48.1792358380678,
+    "pct_errors_in_top25_difficulty": 33.67038739330269,
+    "accuracy_score": 0.35738396624472574,
+    "rankllm_score": 35.2976003864876
+  },
+  {
+    "model_name": "gemini_1.5_flash_002",
+    "rankllm_rank": 4,
+    "accuracy_rank": 5,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 70.50966250455997,
+    "pct_errors_in_top25_difficulty": 67.74290887145443,
+    "accuracy_score": 0.720337552742616,
+    "rankllm_score": 73.58508273034742
+  },
+  {
+    "model_name": "Yi-1.5-34B",
+    "rankllm_rank": 6,
+    "accuracy_rank": 7,
+    "rank_change": 1,
+    "avg_difficulty_score_incorrect": 60.12281144474821,
+    "pct_errors_in_top25_difficulty": 50.87477613996418,
+    "accuracy_score": 0.5916174402250352,
+    "rankllm_score": 53.263791773563426
+  },
+  {
+    "model_name": "Qwen2.5-7B-Instruct",
+    "rankllm_rank": 8,
+    "accuracy_rank": 8,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 59.415357455032485,
+    "pct_errors_in_top25_difficulty": 49.60201374243145,
+    "accuracy_score": 0.5865260196905766,
+    "rankllm_score": 50.25530859325673
+  },
+  {
+    "model_name": "Mistral-7B-Instruct-v0.3",
+    "rankllm_rank": 23,
+    "accuracy_rank": 23,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 48.454053259825244,
+    "pct_errors_in_top25_difficulty": 33.4208409196765,
+    "accuracy_score": 0.33566807313642755,
+    "rankllm_score": 31.898579557681106
+  },
+  {
+    "model_name": "Qwen2.5-3B-Instruct",
+    "rankllm_rank": 15,
+    "accuracy_rank": 15,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 55.11043668935278,
+    "pct_errors_in_top25_difficulty": 43.03417836124944,
+    "accuracy_score": 0.5028973277074543,
+    "rankllm_score": 41.95151998382304
+  },
+  {
+    "model_name": "Llama-3.2-1B-Instruct",
+    "rankllm_rank": 30,
+    "accuracy_rank": 30,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 42.7335891925571,
+    "pct_errors_in_top25_difficulty": 26.77761441486533,
+    "accuracy_score": 0.10078762306610407,
+    "rankllm_score": 15.359025041356075
+  },
+  {
+    "model_name": "Deepseek_Chat_V3",
+    "rankllm_rank": 1,
+    "accuracy_rank": 1,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 83.74323632038318,
+    "pct_errors_in_top25_difficulty": 89.6969696969697,
+    "accuracy_score": 0.8236286919831224,
+    "rankllm_score": 100.0
+  },
+  {
+    "model_name": "Qwen2-Math-7B",
+    "rankllm_rank": 17,
+    "accuracy_rank": 17,
+    "rank_change": 0,
+    "avg_difficulty_score_incorrect": 51.011095139051314,
+    "pct_errors_in_top25_difficulty": 37.49510188087774,
+    "accuracy_score": 0.4257102672292546,
+    "rankllm_score": 40.14479936954432
+  }
+]

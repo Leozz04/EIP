@@ -1,7 +1,6 @@
 
 import random
 import re
-
 from tqdm import tqdm
 from config.utils import *
 from Benchmark.Benchmarks import Benchmarks
@@ -160,5 +159,5 @@ def format_cot_example(example):
 
 if __name__ == '__main__':
     Hellaswag_Dataset = Hellaswag_Dataset()
-    Hellaswag_Dataset.check_model_output()
+    print(Hellaswag_Dataset.examples['train'][0].text_a)
 

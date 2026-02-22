@@ -1,0 +1,1 @@
+Average accuracy for dataset GPQA-0.7535

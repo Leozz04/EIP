@@ -7,7 +7,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-4o",  # 使用与CURL示例相同的模型名称
+    model="gpt-4o-mini",  # 使用与CURL示例相同的模型名称
     messages=[
         {"role": "user", "content": "what is 1+1?"}
     ],

@@ -1,6 +1,6 @@
 import os
 from API.Models import *
-from Benchmark.script.CoTBench import *
+from Benchmark.MetaBench import *
 from config.log import logger
 
 class EvaluationManager:
@@ -23,8 +23,8 @@ class EvaluationManager:
         result_dir = self.dataset.result_path
         model_name = self.model.model_name
         save_model_name = model_name.split("/")[-1] if "/" in model_name else model_name
+        save_model_name = save_model_name.replace("-", "_")
         dataset_name = self.dataset.dataset_name
-        option = ''
         test = kwargs['test']
         batch_size = kwargs['batch_size']
         addition = kwargs['addition']
@@ -40,7 +40,14 @@ class EvaluationManager:
             option = f"{option}-CoT"
 
         result_path = os.path.join(result_dir, option)
-        model_output_path = os.path.join(result_path, f"CoTBench_{save_model_name}-{option}_res.json")
+        if model_name == "deepseek-chat":
+            model_output_path = os.path.join(result_path, f"MetaBench_Deepseek_Chat_V3.json")
+        elif model_name == "gpt-4o":
+            model_output_path = os.path.join(result_path, f"MetaBench_gpt4o.json")
+        elif model_name == "gpt-4o-mini":
+            model_output_path = os.path.join(result_path, f"MetaBench_gpt4o_mini.json")
+        else:
+            model_output_path = os.path.join(result_path, f"MetaBench_{save_model_name}.json")
         logger.info(
             f"Running batch inference for {save_model_name} on {dataset_name}, args:{kwargs}\n Output path: {model_output_path}")
         if not os.path.exists(result_path):
@@ -75,6 +82,7 @@ class EvaluationManager:
         with ThreadPoolExecutor(max_workers=8) as executor:
             for i in tqdm(range(0, len(new_df), batch_size)):
                 batch_df = new_df[i:i + batch_size]
+                #print("First prompt", self.dataset.generate_prompt(batch_df[0], **kwargs))
                 futures = {
                     executor.submit(self.model.get_single_inference, self.dataset.generate_prompt(curr, **kwargs)): curr
                     for curr in batch_df}
@@ -83,11 +91,15 @@ class EvaluationManager:
                     curr = futures[future]
                     try:
                         generated_text = future.result()
+                        print("Generated text: ", generated_text)
                         answer_choice = self.dataset.extract_answer(generated_text)
+                        print("Answer choice: ", answer_choice)
                         if self.dataset.dataset_name == "OlympiadBench":
                             ground_truth = curr.answer[0]
-                        elif self.dataset.dataset_name == "gpqa_diamond":
+                        elif self.dataset.dataset_name == "GPQA":
                             ground_truth = "A"
+                        elif self.dataset.dataset_name == "HellaSwag":
+                            ground_truth = curr.label
                         else:
                             try:
                                 ground_truth = curr.answer
@@ -95,21 +107,9 @@ class EvaluationManager:
                                 ground_truth = curr["answer"]
                         curr_item = curr
                         curr = curr.__dict__
-                        if self.dataset.dataset_name == "HotpotQA":
-                            f1, precision, recall, normalized_prediction = self.dataset.pred_normalize(answer_choice,
-                                                                                                       ground_truth)
-                            curr['pred'] = normalized_prediction
-                            curr['is_equal'] = 1 if self.dataset.is_equal(f1) else 0
-                            curr["f1_score"] = f1
-                            curr[
-                                "pred_precision"] = precision  # how many of the predicted token are same as the ground truth
-                            curr["pred_recall"] = recall  # how many of the ground truth tokens are predicted correctly
-                            curr['model_outputs'] = generated_text # how many of the ground truth tokens are predicted correctly
-                        elif self.dataset.dataset_name == "LegalBench":
-                            curr['pred'] = answer_choice
-                            curr['is_equal'] = 1 if self.dataset.is_equal(curr['pred'], curr_item) else 0
-                            curr['model_outputs'] = generated_text
-                        elif self.dataset.dataset_name == "gpqa_diamond":
+                        print("Ground truth: ", ground_truth)
+                        print("Is equal: ", self.dataset.is_equal(pred=answer_choice, refer=ground_truth))
+                        if self.dataset.dataset_name == "GPQA":
                             curr['pred'] = answer_choice
                             curr['is_equal'] = 1 if self.dataset.is_equal(refer="A", pred=curr['pred']) else 0
                             curr['model_outputs'] = generated_text
@@ -136,9 +136,10 @@ class EvaluationManager:
         return accu, corr, wrong
 
     def create_model(self, model_name: str, **kwargs):
-        if model_name == "gpt4o-mini" or model_name == "gpt4o":
-            return OpenAI_API(model_name, **kwargs)
-        elif model_name == "gemini-1.5-pro-latest":
+        model_name = model_name.lower()
+        if model_name == "gpt-4o-mini" or model_name == "gpt4o":
+            return OpenAI_O1(model_name, **kwargs)
+        elif model_name.startswith("gemini"):
             return GeminiAPI(model_name, **kwargs)
         elif model_name.startswith("deepseek"):
             return DeepSeekAPI(model_name, **kwargs)
@@ -152,22 +153,16 @@ class EvaluationManager:
     def get_bench_instance(self, dataset_name):
         if dataset_name == "GSM8K":
             return GSM8K()
-        elif dataset_name == "HotpotQA":
-            return HotpotQA()
-        elif dataset_name == "CommonsenseQA":
-            return CommonsenseQA()
         elif dataset_name == "MATH":
-
             return MATH()
+        elif dataset_name == "HellaSwag":
+            return HellaSwag()
         elif dataset_name == "GPQA":
             return GPQA()
-        elif dataset_name == "Aqua_rat":
-            return Aqua_rat()
-        elif dataset_name == "LegalBench":
-            return LegalBench()
-        elif dataset_name == "OlympiadBench":
-            print("OlympiadBench")
-            return OlympiadBench()
+        elif dataset_name == "BBH":
+            return BBH()
+        elif dataset_name == "MMLU_Pro":
+            return MMLU_Pro()
         else:
             raise ValueError(f"Unknown dataset name: {dataset_name}")
 
@@ -183,11 +178,11 @@ class EvaluationManager:
 
 if __name__ == '__main__':
     #datasets = ["GSM8K", "HotpotQA", "MATH", "Aqua_rat", "LegalBench", "OlympiadBench"]
-    math_datasets= ["Aqua_rat", "OlympiadBench","GSM8K", "MATH", "GPQA","CommonsenseQA", "HotpotQA"]
+    math_datasets= [ "MATH", "GPQA", "BBH", "MMLU_Pro","HellaSwag", "GSM8K"]
 
     kwargs = {
         "CoT_option": "CoT",
-        "batch_size": 2,
+        "batch_size": 16,
         "few_shot": 5,
         "test": 0,
         "subject": "",
@@ -195,11 +190,12 @@ if __name__ == '__main__':
         "current_prompt": None
     }
     model_setting = {
-        "temperature": 0.0
+        "temperature": 0.1,
+        "max_tokens": 1024
     }
     for dataset_name in math_datasets:
-        eval = EvaluationManager("o1-mini", dataset_name, model_settings=model_setting)
+
+        eval = EvaluationManager("gpt-4o-mini", dataset_name, model_settings=model_setting)
         eval.run_batch_inference(**kwargs)
-    for dataset_name in math_datasets:
-        eval = EvaluationManager("o1-preview", dataset_name, model_settings=model_setting)
-        eval.run_batch_inference(**kwargs)
+
+

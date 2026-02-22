@@ -1,0 +1,1387 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2026_conference,times}
+\input{math_commands.tex}
+
+%added packages
+\usepackage{xcolor}
+\usepackage{pifont} 
+\newcommand{\cmark}{\textcolor{green!60!black}{\ding{51}}}%
+\newcommand{\xmark}{\textcolor{red!80!black}{\ding{55}}}%
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{footmisc}
+\usepackage{booktabs}
+\usepackage{hyperref} 
+\usepackage{siunitx} 
+\newcommand{\yue}[1]{{\small\color{red}{\bf [yue: #1]}}}
+\newcommand{\qian}[1]{{\small\color{red}{\bf [ziqian: #1]}}}
+\newcommand{\hxj}[1]{{\small\color{red}{\bf [Xingjian: #1]}}}
+\usepackage{listings}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+
+\usepackage{natbib}
+\usepackage[table]{xcolor}
+\definecolor{moonwhite}{RGB}{224, 241, 255}
+%207, 12, 100
+%230, 241, 245
+
+% \usepackage{subfigure} % Conflicts with subcaption, using subcaption instead
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{tabularx}
+\usepackage{forest}
+\usepackage{qtree}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{wrapfig}
+
+\usepackage{soul}
+\usepackage{capt-of}
+\usepackage{enumitem}
+\usepackage{dsfont}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows}
+
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{lipsum} % For dummy text
+\usepackage{tabularx}
+\usepackage{titletoc}
+\setcounter{tocdepth}{3}
+\expandafter\def\expandafter\normalsize\expandafter{%
+    \normalsize%
+    \setlength\abovedisplayskip{0pt}%
+    \setlength\belowdisplayskip{15pt}%
+    \setlength\abovedisplayshortskip{-15pt}%
+    \setlength\belowdisplayshortskip{2pt}%
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Xingjian}[1]{\textcolor{red}{\textbf{[Xingjian: #1]}}}
+%added packages
+
+
+
+\title{RankLLM: Weighted Ranking of LLMs by Quantifying Question Difficulty}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+\author{Antiquus S.~Hippocampus, Natalia Cerebro \& Amelie P. Amygdale \thanks{ Use footnote for providing further information
+about author (webpage, alternative address)---\emph{not} for acknowledging
+funding agencies.  Funding acknowledgements go at the end of the paper.} \\
+Department of Computer Science\\
+Cranberry-Lemon University\\
+Pittsburgh, PA 15213, USA \\
+\texttt{\{hippo,brain,jen\}@cs.cranberry-lemon.edu} \\
+\And
+Ji Q. Ren \& Yevgeny LeNet \\
+Department of Computational Neuroscience \\
+University of the Witwatersrand \\
+Joburg, South Africa \\
+\texttt{\{robot,net\}@wits.ac.za} \\
+\AND
+Coauthor \\
+Affiliation \\
+Address \\
+\texttt{email}
+}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to \LaTeX{} to determine where to break
+% the lines. Using \AND forces a linebreak at that point. So, if \LaTeX{}
+% puts 3 of 4 authors names on the first line, and the last on the second
+% line, try using \AND instead of \And before the third author name.
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+% Define answer commands for the checklist
+\newcommand{\answerYes}{\textbf{Yes}}
+\newcommand{\answerNo}{\textbf{No}}
+\newcommand{\answerNA}{\textbf{N/A}}
+
+% Load hyperref and url at the end to avoid option clashes
+\usepackage[colorlinks=true, linkcolor=red, citecolor=blue!70!black, urlcolor=pink]{hyperref}
+\usepackage{url}
+
+%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+
+
+\maketitle
+
+\begin{abstract}
+  Benchmarks establish a standardized evaluation framework to systematically assess the performance of large language models (LLMs), facilitating objective comparisons and driving advancements in the field. However, existing benchmarks fail to differentiate question difficulty, limiting their ability to effectively distinguish models' capability. To address this limitation, we propose RankLLM, a novel framework designed to quantify both question difficulty and model competency. RankLLM introduces difficulty as the primary criterion for differentiation, enabling a more fine-grained evaluation of LLM capabilities. Inspired by PageRank, RankLLM's core mechanism facilitates bidirectional score propagation between models and questions. The core intuition of RankLLM is that a model earns a competency score when it correctly answers a question, while a question's difficulty score increases when it challenges a model. Using this framework, we evaluate 30 models on 35,550 questions across multiple domains. RankLLM achieves 90\% agreement with human judgments and consistently outperforms strong baselines such as IRT. It also exhibits strong stability, fast convergence, and high computational efficiency, making it a practical solution for large-scale, difficulty-aware LLM evaluation. 
+\end{abstract}
+
+
+
+\vspace{-10pt}
+\section{Introduction}
+
+\begin{figure*}[htbp]
+    \vspace{-10pt}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/main_new.pdf}
+    \vspace{-10pt}
+    \caption{Evaluating question difficulty and model competency scores using the RankLLM.}
+    \label{fig:main}
+    \vspace{-10pt}
+\end{figure*}
+Large Language Models (LLMs) have demonstrated exceptional versatility across a broad spectrum of tasks, ranging from natural language understanding to complex problem-solving in diverse domains \citep{NaturalLanguageProcessing001, LLM_medic, hadi2023survey, kaddour2023challenges, zhou2023comprehensivesurveypretrainedfoundation}. As these models advance rapidly, reliable benchmarking frameworks are crucial for evaluating their capabilities. Current benchmarks, such as MMLU-Pro \citep{wang2024MMLU-Pro} and MATH \citep{hendrycks2021math}, primarily assess LLMs' performance using the accuracy metric within discipline-specific categories. However, such benchmarking fails to accurately calibrate question difficulty, which is essential for differentiating models' nuanced capabilities such as complex reasoning in advanced mathematics. For instance, consider an LLM that correctly answers both a basic arithmetic question (\textit{"What is \( 2+2 \)?"}) and a complex multi-step calculus problem (\textit{"Evaluate the integral \( \int_0^1 x^2 e^{-x} \,dx \)"}). If both are counted equally as one correct answer, the evaluation fails to distinguish between routine pattern recognition and advanced mathematical reasoning. Difficulty quantization of questions offers several benefits, for example, it enables users to select appropriate models for specific settings based on performance across different difficulty levels. In addition, it allows the collection of challenging questions from existing datasets to support the development of advanced reasoning LLMs.
+
+To facilitate the quantification of evaluation questions in current datasets, we introduce RankLLM, a novel and scalable framework that adaptively measures the performance of LLMs aware of question difficulties. The core intuition of RankLLM is that if a question can challenge more competent models, it signifies a greater level of difficulty and should be assigned a higher \textit{difficulty score} during evaluation. Consequently, a model that correctly answers such a difficult question provides stronger evidence of its competency. Thus, correctly solving a more difficult question should contribute more significantly to the model’s \textit{competency score}. Inspired by PageRank \citep{page1999pagerank}, RankLLM employs an interactive bidirectional scoring mechanism that quantifies both model competency and question difficulty, achieving more nuanced measures of question difficulty/model competency.
+
+
+To validate the effectiveness of RankLLM, we conduct a series of experiments spanning human evaluation, analyses of computational efficiency, robustness, generalization tests, stress tests, and simulation studies.
+1) \textit{Human Evaluation}: RankLLM achieves a 90\% consensus agreement on question difficulty with human perception, outperforming all baselines.
+2) \textit{Computational Efficiency Analysis}: RankLLM exhibits high computational efficiency, converging within a stable number of iterations and scaling linearly with the number of model–question interactions.
+3) \textit{Robustness/Generalization Experiments}: RankLLM maintains consistent rankings under substantial perturbations to the model pool and dataset composition, highlighting its reliability as a difficulty-aware evaluation framework.
+4) \textit{Baseline Comparison in Controlled Simulation}: RankLLM successfully recovers ground-truth model rankings that are missed by both accuracy-based and IRT-based baselines, demonstrating its sensitivity to subtle performance differences.
+
+Our main results highlight these findings: (1) RankLLM reorders models by rewarding performance on harder questions, often elevating models with lower accuracy but stronger reasoning; (2) while scale correlates with scores, intra-family rankings remain stable across sizes; (3) benchmarks vary in difficulty distributions—some skew easy (GSM8K), others are bimodal (MMLU-Pro); (4) open-weight models alone yield difficulty estimates closely aligned with those from the full model set; (5) mixed-scale model pools produce more balanced difficulty landscapes than homogeneous ones.
+
+
+Our primary contributions are: 
+1) We propose RankLLM, a novel framework that quantifies question difficulty from model performance, enabling finer-grained evaluation beyond traditional accuracy-based methods.
+2) To validate the effectiveness of RankLLM, we conduct a series of experiments, including baseline comparison in human alignment and controlled simulation, convergence analysis, and stress tests under model and dataset perturbations. We prove that RankLLM serves as an effective, computationally efficient, and scalable joint evaluation framework.
+3) Our analysis reveals that difficulty scores remain stable across model scales and families, open-weight models reliably replicate full-pool evaluations, and model diversity helps reduce bias in difficulty estimation.
+
+
+\vspace{-5pt}
+\section{RankLLM}
+\label{sec:RankLLM}
+
+\begin{wraptable}{r}{0.5\textwidth} 
+\vspace{-10pt}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \caption{Structural Correspondence between PageRank and RankLLM.}
+  \label{tab:pagerank-RankLLM}
+  \vspace{-0.5em}
+  \scalebox{0.7}{%
+    \begin{tabular}{c c c}
+      \toprule[1pt]
+      \textbf{Component} & \textbf{PageRank} & \textbf{RankLLM} \\
+      \midrule
+      Nodes             & Webpages             & LLMs + Questions           \\
+      Edges             & Hyperlinks           & Correct / Incorrect answer \\
+      Weight propagation& Page authority       & Competency / Difficulty score \\
+      \bottomrule[1pt]
+    \end{tabular}%
+  }
+  \vspace{-10pt}
+\end{wraptable}
+
+\vspace{-5pt}
+\textbf{Method overview.} 
+Question difficulty plays a central role in evaluating model performance. However, difficulty is inherently abstract and cannot be precisely defined. To address this, we operationalizes difficulty through model failure: a question is considered difficult if even competent models are unable to solve it. RankLLM then evaluates question difficulty and measures model competency through an interactive process. Inspired by PageRank \citep{page1999pagerank}, RankLLM formulates questions and models as interdependent nodes within a directed bipartite graph, where questions' difficulty scores propagate to models that successfully solve questions, and models' competency score contributes to questions that they fail to answer correctly. We model this interconnection as an ergodic Markov chain defined on the bipartite graph, whose structure is detailed in \autoref{tab:pagerank-RankLLM}. 
+We prove that this iterative process converges asymptotically to a unique stationary distribution, yielding a set of scores: $\pi_m$ for model competency and $\pi_q$ for question difficulty. A higher $\pi_m$ value signifies a model that consistently solves challenging questions, while a higher $\pi_q$ value indicates a question remains difficult even for competent models. These scores are mutually dependent, providing a self-reinforcing assessment of both models and questions.
+
+
+
+
+\subsection{Score in RankLLM}
+We define the difficulty score \( \pi_q \) for questions and the competency score \( \pi_m \) for models based on the stationary distribution of a coupled random walk process. This formulation reflects the intuition that question difficulty is not an inherent property but rather emerges from the opposing patterns of model successes and failures. To enable bidirectional propagation between models and questions, we establish two reciprocal information flows. First, when model \( m \) successfully answers question \( q \), the difficulty weight of \( q \) is distributed to \( m \) in proportion to \( q \)’s total solvers. Conversely, when model \( m \) fails to answer question \( q \), its competency weight is transferred to \( q \) in proportion to the total number of failures \( m \) has encountered. Thus, the model competency $\pi_m$ and question difficulty $\pi_q$ are defined as:
+
+{
+\begin{equation}
+\begin{aligned}
+\pi_m &\propto \sum_{q \in \text{Success}(m)} \frac{\pi_q}{S(q)} \quad &
+\pi_q &\propto \sum_{m \in \text{Fail}(q)} \frac{\pi_m}{F(m)}
+\end{aligned}
+\end{equation}
+}
+
+
+where \( S(q) \) represents the number of models that correctly solved \( q \), and \( F(m) \) denotes the total number of questions that model \( m \) has failed.
+
+\subsection{Directed Bipartite Graph and Performance Matrices}
+We formalize LLM-question interactions using a directed bipartite graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$. The vertex set $\mathcal{V} = \mathcal{M} \cup \mathcal{Q}$ comprises $M$ models $\mathcal{M}=\{m_1, \dots, m_M\}$ and $Q$ questions $\mathcal{Q}=\{q_1, \dots, q_Q\}$ (typically $M \ll Q$). The edge set $\mathcal{E} = \mathcal{E}_{\text{Comp}} \cup \mathcal{E}_{\text{Fail}}$ signifies model performance: \textbf{Competency Edges ($\mathcal{E}_{\text{Comp}}$):} A directed edge $(q_i \to m_j) \in \mathcal{E}_{\text{Comp}} \subseteq \mathcal{Q} \times \mathcal{M}$ indicates that model $m_j$ correctly answered question $q_i$. \textbf{Difficulty Edges ($\mathcal{E}_{\text{Fail}}$):} Conversely, a directed edge $(m_j \to q_i) \in \mathcal{E}_{\text{Fail}} \subseteq \mathcal{M} \times \mathcal{Q}$ indicates that model $m_j$ failed to answer question $q_i$.
+
+These interactions are encoded into two complementary binary matrices, constructed after filtering questions: \textbf{Correct-Response Matrix ($A$):} This matrix $A \in \{0,1\}^{Q \times M}$ has entries $A_{ij} = \mathbb{I}[(q_i \to m_j) \in \mathcal{E}_{\text{Comp}}]$, where $A_{ij}=1$ if model $m_j$ correctly answered question $q_i$. \textbf{Incorrect-Response Matrix ($\hat{A}$):} This matrix $\hat{A} \in \{0,1\}^{M \times Q}$, expressed as $\hat{A} = (\mathbf{1}^{Q\times M} - A)^\top$, is the transposed complement of $A$. Its entries $\hat{A}_{ji} = \mathbb{I}[(m_j \to q_i) \in \mathcal{E}_{\text{Fail}}]$ indicate if model $m_j$ failed question $q_i$.
+
+Prior to matrix construction, we exclude questions universally solved by all models or failed by all models, ensuring $0 < \sum_{j=1}^{M} A_{ij} < M$ for all retained questions. This step guarantees graph connectivity and avoids trivial solutions. Such extreme cases are rare (e.g., in our experiments with 35,550 questions and 30 models, only 2\% of questions were universally solved or failed, while no models showed 100\%/ 0\% accuracy) and are assigned conceptual lowest/highest difficulty. These matrices map the graph's edges to linear operators.
+
+\subsection{Propagating Scores via Iterative Refinement}
+\label{subsec:transition_matrices}
+Having established the directed bipartite graph, we formalize the score propagation. RankLLM employs an iterative refinement process, analogous to PageRank~\citep{page1999pagerank} adapted for bipartite graphs, to mutually determine question difficulty scores ($\pi_Q$) and model competency scores ($\pi_M$). The core of this process relies on two row-stochastic transition matrices:
+
+\textbf{Competency transition ($P_{Q \to M}$):} $P_{Q \to M} = \text{diag}(A\mathbf{1}_M)^{-1}A $. Given a question $q$, the probability of transitioning to a model $m$ is proportional to $m$'s success on $q$. The $q$-th row is normalized by $S(q)$, the number of models that correctly solved $q$.
+
+\textbf{Failure transition ($P_{M \to Q}$):} $P_{M \to Q} = \text{diag}(\hat{A}\mathbf{1}_Q)^{-1}\hat{A}$. Given a model $m$, the probability of transitioning to a question $q$ is proportional to $m$'s failure on $q$. The $m$-th row is normalized by $F(m)$, the number of questions $m$ failed.
+
+
+Scores are updated iteratively. An underlying random walk on the bipartite graph ($\mathcal{Q} \leftrightarrow \mathcal{M}$) would be 2-periodic. To ensure convergence to a unique stationary distribution, we introduce a damping factor $\alpha \in (0,1)$, representing a "teleportation" probability. The iterative update equations for the scores at step $t+1$ are:
+
+\noindent
+\begin{minipage}{0.48\textwidth}
+\begin{equation}
+\pi_Q^{(t+1)} = \alpha P_{M \to Q}^\top \pi_M^{(t)} + (1-\alpha)\frac{\mathbf{1}_Q}{Q}
+\label{eq:iter_q}
+\end{equation}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\begin{equation}
+\pi_M^{(t+1)} = \alpha P_{Q \to M}^\top \pi_Q^{(t+1)} + (1-\alpha)\frac{\mathbf{1}_M}{M}
+\label{eq:iter_m}
+\end{equation}
+\end{minipage}
+
+
+Here, $\mathbf{1}_Q$ and $\mathbf{1}_M$ are all-ones vectors of appropriate dimensions, $Q = |\mathcal{Q}|$, and $M = |\mathcal{M}|$. The transposes $P_{M \to Q}^\top$ and $P_{Q \to M}^\top$ facilitate score propagation. $\pi_M^{(t+1)}$ uses the just-updated $\pi_Q^{(t+1)}$.
+
+This iterative process, where competency and difficulty scores are mutually reinforced, is guaranteed to converge to unique stationary distributions $\pi_Q$ and $\pi_M$. This is because the damped system forms an ergodic Markov chain, whose properties are established by the Perron-Frobenius theorem~\citep{Perron1907}. A formal proof of existence, uniqueness, and convergence is provided in \autoref{convergence_proof}. 
+
+
+\subsection{Extending RankLLM to Continuous Scores}
+Benchmarks that grade free-form answers often provide partial credit rather than binary correctness. RankLLM accommodates this setting by allowing the response matrix to take values in the unit interval. Let ${A}_c \in [0,1]^{Q \times M}$ be the continuous version of the response matrix, recording the degree of correctness for question $q$ and model $m$. For each question define the positive row sum $S_q =
+\sum_{m=1}^M {A}_c_{qm}$ (questions with $S_q = 0$ are filtered, as in the binary case). We model residual difficulty with $\hat{A}_c_{mq} = 1 - {A}_c_{qm}$ and require the failure mass $F_m = \sum_{q=1}^Q \hat{A}_c_{mq}$ to be strictly positive; in practice this is guaranteed by excluding perfect models or adding a negligible $\varepsilon$.
+
+The competency and difficulty transitions are
+\[
+P_{Q\to M} = \mathrm{diag}(S)^{-1} {A}_c, \qquad
+P_{M\to Q} = \mathrm{diag}(F)^{-1} \hat{A}_c,
+\]
+which remain row-stochastic because each row is normalized by its positive sum. Consequently the RankLLM updates from \eqref{eq:iter_q}–\eqref{eq:iter_m} continue to hold:
+\[
+\pi_Q^{(t+1)} = \alpha P_{M\to Q}^\top \pi_M^{(t)} + (1-\alpha)\tfrac{\mathbf{1}_Q}{Q}, \qquad
+\pi_M^{(t+1)} = \alpha P_{Q\to M}^\top \pi_Q^{(t+1)} + (1-\alpha)\tfrac{\mathbf{1}_M}{M}.
+\]
+Stacking $\pi_Q$ and $\pi_M$ yields the damped Markov chain
+\[
+\pi^{(t+1)} = \alpha P^\top \pi^{(t)} + (1-\alpha)\mathbf{v}, \quad
+P = \begin{bmatrix}
+0 & P_{Q\to M}\\
+P_{M\to Q} & 0
+\end{bmatrix}, \quad
+\mathbf{v} = \begin{bmatrix}\tfrac{\mathbf{1}_Q}{Q} \\ \tfrac{\mathbf{1}_M}{M}\end{bmatrix}.
+\]
+Because $P$ is row-stochastic and $0<\alpha<1$, the teleportation term makes the chain irreducible and aperiodic. Theorem~\ref{thm:existence-uniqueness} therefore applies without modification, guaranteeing a unique stationary distribution $(\pi_Q,\pi_M)$ with strictly positive entries. The binary scoring scheme is recovered by the specialisation
+${A}_c_{qm}\in\{0,1\}$, confirming that RankLLM seamlessly extends to continuous scores.
+\vspace{-5pt}
+\section{Experiment}
+\subsection{Experiment Setup}
+
+
+\begin{wraptable}{r}{0.55\textwidth}
+  \renewcommand{\arraystretch}{1.0}
+  \small
+  \vspace{-6pt}
+  \caption{Selected dataset information.}
+  \label{tab:dataset_detail}
+  \centering
+  \scalebox{0.85}{
+    \begin{tabular}{ccc}
+      \toprule[1pt]
+      \textbf{Dataset Name} & \textbf{Released Year} & \textbf{\# Questions} \\
+      \hline
+      BBH \citep{suzgun2022BBH} & 2022 & 6511 \\
+      \rowcolor{moonwhite} GPQA \citep{rein2023gpqa} & 2023 & 448 \\
+      GSM8K \citep{cobbe2021GSM8K} & 2021 & 1320 \\
+      \rowcolor{moonwhite} HellaSwag \citep{zellers2019HellaSwag} & 2019 & 10000 \\
+      MATH \citep{hendrycks2021math} & 2021 & 5000 \\
+      \rowcolor{moonwhite} MMLU-Pro \citep{wang2024MMLU-Pro} & 2024 & 12102 \\
+      \toprule[1pt]
+    \end{tabular}
+  }
+  \vspace{-5pt}
+\end{wraptable}
+\textbf{Dataset \& benchmarks.} We select a diverse and representative set of datasets that encompasses diverse domains, including math, science, natural language understanding, and programming. We show the details of selected datasets in \autoref{tab:dataset_detail}.
+
+
+\textbf{Models.} We aggregate a diverse selection of 26 mainstream LLMs, covering a wide range of sizes from 0.5B to hundreds of billion parameters\footnotetext{In RankLLM, a model is categorized as small if it has fewer than 10B parameters, medium if its size ranges between 10B and 50B parameters, and large if it exceeds 50B parameters.}. The models cover a diverse range and incorporate both open-source and proprietary models to ensure a comprehensive evaluation. The details of selected models are shown in \autoref{app:model_details}.
+
+
+
+\subsection{Main Results}
+
+\begin{figure*}[t]
+    \centering\includegraphics[width=\linewidth]{Figures/model_two_alg.pdf}
+    \vspace{-25pt}
+    \caption{RankLLM scores and accuracies of models, both normalized to a fixed maximum of 100 to facilitate direct comparison. The full names of the models are provided in \autoref{app:model_details}.}
+    \label{fig:model_two_alg}
+    \vspace{-15pt}
+\end{figure*}
+
+
+
+\textbf{RankLLM offers finer-grained, difficulty-aware insights beyond traditional accuracy-based ranking.} A key distinction between RankLLM and traditional accuracy-based evaluations lies in how question difficulty is incorporated. Traditional accuracy metrics treat all questions equally, which can lead to underestimating models whose overall accuracy is limited but whose strength lies in solving difficult questions. In contrast, RankLLM explicitly incorporates quantified question difficulty, enabling a more nuanced evaluation of model performance.
+
+Although RankLLM scores are generally positively correlated with accuracy (Kendall’s Tau $\tau = 0.8492$; see \autoref{sec:correlation_study}), \autoref{fig:model_two_alg} reveals that significant discrepancies in model rankings frequently emerge. In particular, models with high raw accuracy may receive lower RankLLM scores than their neighbors, while some lower-accuracy models are ranked higher—reflecting their stronger performance on more difficult questions. For instance, Qwen2-0.5B (20.2\%) is ranked higher than DeepSeek-Chat-Lite (30.49\%). This re-ranking stems from RankLLM’s central design: assigning greater credit to correct answers on more challenging questions. \autoref{fig:pie_dis_correct_whole} supports this observation: Qwen2-0.5B correctly answered 5.5\% of hard questions, compared to only 2.4\% for DeepSeek-Chat-Lite, which substantially boosts its RankLLM score. A similar pattern is observed among top-performing models: while GPT-4o achieves higher overall accuracy, Gemini-1.5-Pro receives a higher RankLLM score due to answering 5\% more medium- and high-difficulty questions. This illustrates how RankLLM identifies strengths on difficult questions that are otherwise obscured by flat accuracy scores—a finding consistent with our simulated Case Study (\autoref{Sec:case_study}).
+
+
+
+% 6 benchmarks
+
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Figures/model_size.pdf}
+        \caption{Relationship between model performance and parameter scale.}
+        \label{fig:model_size}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Figures/pie/lllama_yi.pdf}
+        \caption{The proportion of Easy/Medium/Hard questions within correctly answered samples across Llama/Yi variants.}
+        \label{fig:Llama_breakdown}
+        \vspace{-15pt}
+    \end{minipage}
+\end{figure}
+
+
+
+\textbf{Proprietary and larger models dominate the highest scores.} Four of the top five highest-scoring models (Deepseek-V3, Gemini-1.5-pro, Gemini-1.5-flash, GPT4o, GPT4o-mini) are proprietary (\autoref{fig:model_size}), underscoring their dominance. The performance also correlates with model size, with larger models generally achieving higher competency scores. 
+
+\textbf{Model families maintain consistent difficulty patterns despite scaling effects.} As shown in \autoref{fig:Llama_breakdown}, our leave-one-out\footnotemark{}\footnotetext{Leave-One-Out is a cross-validation method that iteratively uses each sample in the dataset as the validation set, while the remaining samples form the training set.} evaluation demonstrates that models within the Llama-3 family (Llama-3.1-8B, Llama-3.2-3B-Instruct, Llama-3.2-1B-Instruct) exhibit stable difficulty-specific answering distributions across different parameter scales. Despite substantial differences in overall accuracy ($51.2\%\rightarrow21.0\%\rightarrow10.2\%$) and RankLLM scores ($44.3\%\rightarrow23.9\%\rightarrow15.4\%$), all variants preserve a similar distribution of correct responses across difficulty levels (hard / medium / easy). Notably, the 8B model demonstrates a slight disadvantage in hard-question accuracy (11.1\% compared to 15.7\% and 15.6\% for the smaller variants), yet maintains nearly identical easy-question accuracy (62.9\% compared to 60.4\% and 61.5\% for the smaller variants). This trend extends across other model families, including Qwen and Yi (\autoref{Appendix Answer Dis Across Difficulty}), indicating that:
+1) Accuracy scaling primarily influences absolute performance rather than altering relative difficulty distributions.  
+2) Traditional accuracy metrics obscure essential behavioral consistencies across model scales.  
+
+\begin{wrapfigure}{r}{0.45\textwidth}
+    \vspace{-10pt}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/score_distribution.pdf}
+    \vspace{-20pt}
+    \caption{Question difficulty distributions for six benchmarks.}
+    \label{fig:question_6benchmarks}
+    \vspace{-10pt}
+\end{wrapfigure}
+
+% \begin{figure}[htbp]
+%     \centering
+%     \begin{minipage}[t]{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Figures/score_distribution.pdf}
+%         \vspace{-10pt}
+%         \caption{Question difficulty distributions for six benchmarks.}
+%         \label{fig:question_6benchmarks}
+%     \end{minipage}%
+%     \hfill
+%     \begin{minipage}[t]{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Figures/pie/lllama_yi.pdf}
+%         \vspace{-10pt}
+%         \caption{The proportion of Easy/Medium/Hard questions within correctly answered samples across Llama/Yi variants.}
+%         \label{fig:Llama_breakdown}
+%     \end{minipage}
+%     \vspace{-10pt}
+% \end{figure}
+
+
+
+\textbf{Difficulty distribution varies by dataset.} As shown in \autoref{fig:question_6benchmarks}, the six benchmarks exhibit distinct difficulty profiles. GPQA has a relatively uniform distribution, making it ideal for evaluating performance across a range of difficulty levels. In contrast, GSM8K, HellaSwag, and BBH are skewed toward easier questions, with most items concentrated at lower RankLLM scores. This skew may limit their utility in assessing performance on harder tasks but provides insights into models’ fundamental capabilities. MATH and MMLU-Pro, on the other hand, display broader and more dispersed distributions, with MATH emphasizing harder questions and MMLU-Pro displaying a bimodal pattern, blending challenging items. These benchmarks, therefore, are better suited for evaluating advanced reasoning capabilities and the robustness of models.
+
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/correlation_heatmaps.pdf}
+    \vspace{-10pt}
+    \caption{Correlation analysis across model group combinations (Pro. means proprietary, and OW means open weight).}
+    \label{fig:correlation_heatmaps}
+    \vspace{-18pt}
+\end{figure*}
+
+
+\textbf{Open-weight models show strong potential in estimating difficulty, rivaling proprietary models.} To evaluate the consistency of question difficulty distributions across model groups, we employed three correlation methods: Spearman, Pearson, and Kendall. These methods, capturing monotonic, linear, and rank-based correlations respectively, yielded highly consistent results, indicating strong agreement in the difficulty rankings produced by different model sets. As shown in \autoref{fig:correlation_heatmaps}, the difficulty distributions derived from various model groups exhibit significant correlations. The difficulty distributions generated by open-weight models of all sizes (OW$_{\text{(Whole)}}$) demonstrate a strong positive correlation with those generated by the entire set of models (Both$_{\text{(Whole)}}$). Quantitatively, the Spearman, Pearson, and Kendall correlations are 0.96, 0.94, and 0.85, respectively. These high correlation values across all three metrics indicate a strong agreement between the difficulty rankings produced by open-weight models and those produced by the full model set, suggesting that open-weight models alone are capable of capturing the overall difficulty landscape as represented by RankLLM. The difficulty distributions derived from all proprietary models (Pro$_{\text{(Whole)}}$) show a correlation with those derived from all models (Both$_{\text{(Whole)}}$), with a correlation of 0.78, 0.84, and 0.64. While still demonstrating agreement, there is a noticeable drop in the Spearman correlation compared to the open-weight models.
+
+
+\begin{figure}[htbp]
+    \centering
+    \vspace{-13.5pt}
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/consensus_kappa.pdf}
+        \caption{Consensus alignment with human on RankLLM difficulty by model size group.}
+        \label{fig:human_alignment_by_group}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/difficulty_distribution_by_group.pdf}
+        \caption{Difficulty distribution grouped by model size.}
+        \label{fig:difficulty_distribution_by_group}
+    \end{minipage}
+    \vspace{-10pt}
+\end{figure}
+\textbf{A diverse model selection in RankLLM mitigates extremes in difficulty estimation of questions.}  
+As shown in \autoref{fig:difficulty_distribution_by_group}\footnotemark{}\footnotetext{Area above 100 represents questions that all models failed, below 0 are all correct answer.}, we analyze the impact of model diversity on difficulty estimation by evaluating RankLLM using four different annotator model pools: small-only, medium-only, large-only, and a combination of all (Whole). Our findings highlight that the composition of the models in RankLLM plays a crucial role in determining the quality of difficulty estimation. Homogeneous model groups tend to exhibit more extreme difficulty distributions. Specifically, the Large group classifies 58\% of questions as "overly easy", while the Small and Medium groups contain over 30\% "impossible" questions. These extremes introduce a high proportion of "dead nodes" in RankLLM’s algorithm, where models either consistently overestimate or underestimate question difficulty. In contrast, the Whole group, which includes models of varying scales, achieves a more balanced difficulty distribution. Complementary error patterns across different model scales reduce extreme cases to below 3\%. Moreover, the mixed-scale ensemble maintains a valid gradient flow in RankLLM's bidirectional ranking algorithm, reducing dead nodes by 83\% compared to homogeneous groups. These results align with the "wisdom of the crowd" principle, demonstrating that incorporating diverse models not only mitigates mutual biases but also preserves sufficient granularity to prevent systematic overestimation or underestimation in difficulty assessment.
+
+
+
+
+
+\subsection{Human Evaluation}
+\label{subsec: human_alignment}
+
+To validate the alignment of RankLLM with human judgment, we conducted a controlled blind trial involving 20 human evaluators ($V_1$–$V_{20}$). Each evaluator compared two questions from the same subject category (e.g., mathematics) to judge which was more difficult. There are 70 randomly ordered question pairs in total. A detailed evaluation protocol is in \autoref{subsec:humaneval_detail}.
+
+
+\textbf{Baseline}. As comparisons, we selected the Simple Rank method as a primary baseline. Additionally, we evaluated three Item Response Theory (IRT) based models: 1pl-irt, 2pl-irt, and multi-irt. Configuration details for these IRT models are provided in \autoref{Time_comp_irt_setting}. Simple Rank determines question difficulty based solely on the number of models that answered incorrectly, assigning higher difficulty to questions with higher error counts.
+
+
+%Some questions were challenging to evaluate due to subtle differences in difficulty, while some were highly specialized, requiring domain-specific knowledge beyond the participants' expertise. Therefore, optional skips (12.3\% utilization) were allowed for ambiguous pairs, reducing guesswork of the collected data. 
+
+
+\begin{table*}[t]
+\centering
+\caption{Alignment analysis with human evaluation on question difficulty (all metrics in \%).}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{10pt}
+\label{tab:human_alignment}
+\small
+\vspace{0.5em}
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule[1pt]
+\textbf{Method} & $V_1$ & $V_2$ & $V_3$ & $V_4$ & $V_5$ & $V_6$ & $V_7$ & $V_8$ & $V_9$ & $\cdots$ & $V_{20}$ & \textbf{Consensus (\%)} \\
+\midrule
+Simple Rank & 41.4 & 54.3 & 50.0 & 60.0 & 51.4 & 54.3 & 54.3 & 50.0 & 50.0 & $\cdots$ & 52.9 & 62.9 \\
+1PL-IRT & 37.1 & 44.3 & 40.0 & 52.9 & 51.4 & 44.3 & 45.7 & 45.7 & 48.6 & $\cdots$ & 41.4 & 50.0 \\
+2PL-IRT & 35.7 & 45.7 & 41.4 & 54.3 & 52.9 & 42.9 & 44.3 & 47.1 & 47.1 & $\cdots$ & 42.9 & 51.4 \\
+Multi-IRT & \textbf{50.0} & 50.0 & 48.6 & 54.3 & 48.6 & 57.1 & 47.1 & 47.1 & 44.3 & $\cdots$ & 48.6 & 52.9 \\
+\textbf{RankLLM} & 37.1 & \textbf{70.0} & \textbf{62.9} & \textbf{71.4} & \textbf{67.1} & \textbf{61.4} & \textbf{74.3} & \textbf{64.3} & \textbf{57.1} & $\cdots$ & \textbf{62.9} & \textbf{90.0} \\
+\bottomrule[1pt]
+\end{tabular}
+}
+\vspace{-15pt}
+\end{table*}
+
+
+\textbf{RankLLM achieves high alignment (\textbf{90\%}) with human consensus.}
+As shown in \autoref{tab:human_alignment}, RankLLM achieves superior agreement with human judgments for 18 out of 20 evaluators when compared to Simple Rank, with an average margin of +9.3\% in individual alignment scores over Simple Rank. The "Consensus" column in \autoref{tab:human_alignment} measures agreement with the majority vote across raters for each pair, which aggregates information and resolves near‑ties, showing that RankLLM achieves 90\% agreement with human consensus, highlighting its strong alignment with human judgment.
+
+\textbf{More diverse model selection in RankLLM contributes to better human alignment in measuring question difficulty.} As shown in \autoref{fig:human_alignment_by_group}, the whole group, comprising models with various sizes, achieves a consensus alignment of 90.0\% on the difficulty of the question with human evaluation, along with a Cohen coefficient of $\kappa$ of 0.80. In contrast, the homogeneous size groups from the SOTA large model to the 0.5B small models exhibit markedly lower consensus (38.6\%--64.3\%) and weaker agreement levels ($\kappa = 0.13$--$0.29$). This strongly suggests that diversity in model size leads to richer and more robust difficulty assessments, reducing the bias or blind spots often observed when the annotator pool is restricted to a single-size scale. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Analysis of Efficiency and Scalability in RankLLM}
+\label{subsec:efficiency_scalability}
+
+Given the rapidly growing number of models ($M$) and extensive question sets ($Q$) used in benchmarks, computational efficiency and scalability of the evaluation framework are paramount. We therefore analyze these aspects of RankLLM both theoretically and empirically.
+
+\textbf{RankLLM demonstrates strong computational efficiency and scalability, supported by its favorable time complexity and empirical performance.}
+The theoretical time complexity of RankLLM is $O(tQM)$, where $t$ is the number of iterations required for convergence (a formal proof is provided in \autoref{sec:time_complexity_analysis}). This complexity is highly conducive to large-scale applications due to two key properties. First, the number of iterations $t$ is small and, critically, remains stable with preset damping factor $\alpha$ and tolerance $\epsilon$, instead of increasing with $Q$ or $M$. This behavior, akin to that observed in PageRank, ensures efficient convergence even with extensive evaluation setups, as supported by theoretical analysis (\autoref{convergence_proof}) and empirical data (\autoref{tab:scalability_experiment}). Second, in most practical LLM evaluation scenarios, the number of models $M$ is significantly smaller than the number of questions $Q$ (often by orders of magnitude), which keeps the $O(QM)$ per-iteration computational cost manageable for real-world applications.
+
+\begin{wraptable}{r}{0.5\textwidth}  
+\centering
+\vspace{-10pt}
+\caption{Convergence speed of RankLLM on consumer-grade hardware (Intel i7).}
+\label{tab:convergence_speed}
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Method}          & \textbf{Convergence Time (s)} \\
+\midrule
+RankLLM         & \textbf{0.00597 }     \\
+1PL IRT         & 1782.75      \\
+2PL IRT         & 3787.03      \\
+Multi-IRT (3D)  & 18.76        \\
+\bottomrule
+\end{tabular}
+\vspace{-10pt}
+\end{wraptable}
+Empirical validations further underscore RankLLM's efficiency and scalability. In a direct comparison on a dataset of 30 LLMs and 35,000 questions, RankLLM achieved convergence substantially faster (in $0.00597$ seconds) than all Item Response Theory (IRT) baselines, including 1PL-IRT, 2PL-IRT, and Multi-IRT (\autoref{tab:convergence_speed}). Scalability was further assessed using synthetic response matrices with $Q$ ranging up to 1,000,000 and $M$ up to 2,000. Across all these settings, RankLLM consistently converged in a constant number of iterations (9 in our experiments), and its average per-iteration time increased linearly with the total number of interactions $Q \times M$, aligning with its theoretical complexity (\autoref{tab:scalability_experiment}).
+
+These combined theoretical and empirical results confirm that RankLLM not only converges quickly but also scales efficiently with the size of the evaluation. This makes it a practical and robust solution for ranking large numbers of language models across extensive question sets.
+
+
+\begin{table}[h!]
+\centering
+\small
+\vspace{-10pt}
+\caption{RankLLM convergence time under varying numbers of models and questions.}
+\label{tab:scalability_experiment}
+\resizebox{\textwidth}{!}{ 
+\begin{tabular}{lccccc}
+\toprule[1pt]
+\textbf{Questions ($Q$)} & \textbf{Models ($M$)} & \textbf{$Q \times M$} & \textbf{Iterations ($T$)} & \textbf{Total Time (s)} & \textbf{Avg. Time / Iter. (s)} \\
+\midrule
+1,000,000 & 2,000 & $2.00 \times 10^9$ & 9 & 5.28 & 0.5867 \\
+1,000,000 & 1,000 & $1.00 \times 10^9$ & 9 & 3.14 & 0.3489 \\
+500,000 & 1,000 & $0.50 \times 10^9$ & 9 & 1.93 & 0.2144 \\
+1,000,000 & 500 & $0.50 \times 10^9$ & 9 & 2.18 & 0.2422 \\
+500,000 & 500 & $0.25 \times 10^9$ & 9 & 1.13 & 0.1256 \\
+500,000 & 250 & $0.125 \times 10^9$ & 9 & 0.64 & 0.0711 \\
+250,000 & 500 & $0.125 \times 10^9$ & 9 & 0.52 & 0.0578 \\
+250,000 & 250 & $0.0625 \times 10^9$ & 9 & 0.30 & 0.0333 \\
+\bottomrule[1pt]
+\end{tabular}
+}
+\vspace{-13.5pt}
+\end{table}
+
+
+
+
+
+
+
+\subsection{Robustness Analysis of RankLLM}
+\label{subsec:Robustness_Analysis_Main}
+
+To simulate practical scenarios in which new models are introduced or existing ones are removed from the evaluation framework, we assess the robustness of RankLLM under dynamic model pool configurations. Specifically, we randomly removed $k$ models (ranging from 1 to 15) from the original set of 30 models. For each value of $k$, we conducted 50 independent trials and computed the mean and standard deviation of the Spearman correlation $\rho$ between the resulting scores and those obtained with the full model pool. Additionally, we measured the change in computation time compared to the baseline using the complete model pool, which was \num{0.0092} seconds.
+
+\textbf{RankLLM preserves stable question and model rankings even with substantial random removal of models.}
+This is substantiated by the results in \autoref{tab:random_removal_robustness} and visualized in \autoref{fig:robustness_random_removal}. Specifically, even when half of the model pool (15 out of 30 models) was removed, the mean $\rho$ for question difficulty scores remained high at $0.9382$ when compared to rankings from the full pool. Model competency rankings exhibited even greater resilience under the same 15-model removal condition. These findings indicate that RankLLM's relative assessments of both questions and models are largely preserved despite considerable variations in the evaluation pool's size. Concurrently, a significant practical benefit observed was the reduction in computation time, demonstrating improved efficiency with smaller model sets without a critical loss in ranking fidelity. For other detailed experiments and observations such as the emoval of datasets, please refer to \autoref{app: robustness_ana}.
+
+
+\begin{table}[h!]
+\vspace{-12pt}
+\centering
+\small
+\caption{Impact of randomly removing $k$ models on RankLLM’s stability and computation time (averaged over 50 trials).}
+\label{tab:random_removal_robustness}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}c S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=2.2]@{}}
+\toprule
+\textbf{Models} & \multicolumn{2}{c}{\textbf{Question Correlation}} & \multicolumn{2}{c}{\textbf{Model Correlation}} & \multicolumn{2}{c}{\textbf{Computation Time}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+\textbf{Removed ($k$)} & {Mean $\rho$} & {SD} & {Mean $\rho$} & {SD} & {Avg. Time (s)} & {\% Reduction} \\
+\midrule
+1  & 0.9978 & 0.0021 & 0.9997 & 0.0002 & 0.0079 & 14.09 \\
+5  & 0.9850 & 0.0073 & 0.9988 & 0.0009 & 0.0080 & 13.57 \\
+10 & 0.9684 & 0.0107 & 0.9977 & 0.0019 & 0.0066 & 28.28 \\
+15 & 0.9382 & 0.0187 & 0.9934 & 0.0069 & 0.0062 & 33.02 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-15pt}
+\end{table}
+
+
+
+
+
+\section{Case Study: Validating the Effectiveness of Difficulty-Based Evaluation}
+\label{Sec:case_study}
+Identifying model capabilities, especially on difficult questions, is challenging in large-scale evaluations due to the lack of ground truth. To address this, we use a controlled simulation where model performance is defined according to question difficulty. This setup enables a clear assessment of how well different evaluation methods capture performance differences across difficulty levels.
+
+\subsection{Simulation Setup}
+The setup included five hypothetical models (M1–M5) and 100 questions categorized by difficulty: 70 easy, 21 medium, and 9 hard. The simulation was designed to assess whether different evaluation methods can detect subtle performance differences among models with similar overall accuracy. The models were manually configured to reflect specific strengths, establishing a ground truth ranking: M1 > M2 > M4 > M5 > M3. M1/2 shared the same overall accuracy, but M1 answered more hard questions. Similarly, M4/5 had equal accuracy, but M4 performed better on medium-difficulty items.
+
+\subsection{Baseline}
+To evaluate model performance under varying question difficulty, we applied RankLLM alongside several baseline ranking methods to the simulated responses on 100 questions: \textbf{1) Standard accuracy:} The raw percentage of correctly answered questions. \textbf{2) Dataset-difficulty-weighted accuracy (WeightedScore):} Models were evaluated based on a weighted average of their accuracies on two subsets—"Easy" and "Hard"—created from the predefined difficulty categories. Each dataset was weighted by difficulty, with the weight for dataset $d$ computed as $w_d = 1 - \bar{a}_d$, where $\bar{a}_d$ is the average accuracy of all models on that dataset. This baseline reflects a common heuristic where we compare accuracies of models at dataset levels to gauge their abilities of solving more difficult questions \textbf{3) Item Response Theory (\citep{van2018IRT001}):} We implemented 1PL, 2PL, and multidimensional IRT models. Configuration details are provided in \autoref{Time_comp_irt_setting}.
+
+
+\begin{table*}[ht!]
+\centering
+\vspace{-8pt}
+\caption{Model rankings under different evaluation methods, with $\checkmark$ indicating agreement with the ground truth ranking.}
+\vspace{-5pt}
+\label{tab:case_study_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} l c cc cc cc cc cc cc c @{}}
+\toprule[1pt]
+\textbf{Model} & \textbf{Solved Qs} & \multicolumn{2}{c}{\textbf{RankLLM}} & \multicolumn{2}{c}{\textbf{Accuracy}} & \multicolumn{2}{c}{\textbf{WeightedScore}} & \multicolumn{2}{c}{\textbf{1PL-IRT}} & \multicolumn{2}{c}{\textbf{2PL-IRT}} & \multicolumn{2}{c}{\textbf{Multi-IRT}} & \textbf{Truth} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10} \cmidrule(lr){11-12} \cmidrule(lr){13-14}
+& & \textbf{Score} & \textbf{Rank} & \textbf{Score} & \textbf{Rank} & \textbf{Score} & \textbf{Rank} & \textbf{Score} & \textbf{Rank} & \textbf{Score} & \textbf{Rank} & \textbf{Score} & \textbf{Rank} & \textbf{Rank} \\
+\midrule
+M1 & 70/10/5 & 100.00 & 1 & 85 & 1 & 77.01 & 2 & 100.00 & 1 & 100.00 & 1 & 38.91 & 3 & 1 \\
+M2 & 70/11/4 & 95.50 & 2 & 85 & 1 & 78.79 & 1 & 100.00 & 1 & 84.14 & 2 & 0.00 & 5 & 2 \\
+M3 & 47/13/0 & 56.88 & 5 & 60 & 5 & 58.86 & 3 & 0.00 & 5 & 19.66 & 3 & 95.30 & 2 & 5 \\
+M4 & 46/15/0 & 59.85 & 3 & 61 & 3 & 50.28 & 5 & 3.02 & 3 & 0.00 & 5 & 100.00 & 1 & 3 \\
+M5 & 47/14/0 & 58.21 & 4 & 61 & 3 & 58.86 & 3 & 3.02 & 3 & 19.30 & 4 & 16.52 & 4 & 4 \\
+\midrule
+\multicolumn{2}{@{}l}{M1>M2 Correct?} & \multicolumn{2}{c}{\cmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\cmark} & \multicolumn{2}{c}{\xmark} & \\
+\multicolumn{2}{@{}l}{M4>M5>M3 Correct?} & \multicolumn{2}{c}{\cmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\cmark} & \multicolumn{2}{c}{\xmark} & \multicolumn{2}{c}{\xmark} & \\
+\bottomrule[1pt]
+\end{tabular}
+}
+\vspace{-10pt}
+\end{table*}
+
+
+\begin{wraptable}{r}{0.58\textwidth}
+\centering
+\vspace{-10pt}
+\small
+\setlength{\tabcolsep}{14pt}
+\caption{Statistics of simulated question difficulty scores calculated by RankLLM.}
+\label{tab:difficulty_stats}
+\begin{tabular}{lccc}
+\toprule[1pt]
+\textbf{Category} & \textbf{Quantity} & \textbf{Mean} & $\sigma$ \\
+\midrule
+Easy & 70 & 18.24 & 0.45 \\
+Medium & 21 & 73.44 & 1.56 \\
+Hard & 9 & 98.59 & 1.34 \\
+\bottomrule[1pt]
+\end{tabular}
+\vspace{-10pt}
+\end{wraptable}
+\subsection{Analysis of Simulation Results}
+The simulation results in \autoref{tab:case_study_comparison} show that only RankLLM produced a ranking fully consistent with the ground truth. It correctly distinguished M1 from M2 by capturing performance differences on hard questions, and ordered M4 > M5 > M3 based on finer distinctions in medium-difficulty responses. In contrast, all baselines exhibited notable limitations:  \textbf{Standard accuracy} treats all questions equally, failing to distinguish models with identical overall accuracy but differing competency on harder questions. \textbf{Dataset-weighted accuracy} assigns weights at the dataset level based on aggregate difficulty, assuming uniform difficulty within each subset. This coarse-grained weighting ignores intra-dataset variation, allowing models to achieve high scores by answering relatively easier items within a “hard” set, thus distorting model comparisons. \textbf{IRT-based methods}, including 1PL, 2PL, and Multi-IRT, showed inconsistent and often incorrect rankings. While 1PL and 2PL occasionally preserved partial orderings, Multi-IRT exhibited significant divergence from the ground truth.
+
+These findings highlight RankLLM’s unique ability to capture fine-grained performance differences by leveraging instance-level difficulty estimation, while conventional methods fail due to uniform weighting assumptions, aggregation bias, or insufficient data robustness.
+
+\section{Conclusion}
+We introduced RankLLM, a difficulty-aware framework for evaluating large language models. By jointly modeling question difficulty and model competence, RankLLM provides more fine-grained insights than traditional accuracy-based metrics. It achieves 90\% agreement with human difficulty judgments, surpasses IRT-based and heuristic baselines, and maintains stable rankings under model or dataset perturbations. Moreover, it converges efficiently in large-scale settings. These results establish RankLLM as a scalable, robust, and human-aligned alternative for LLM evaluation.
+
+\newpage
+\appendix
+\section{Appendix}
+
+
+\startcontents[apptoc]
+\printcontents[apptoc]{}{1}{\section*{Appendix Contents}}
+
+\clearpage
+
+\section{Related Works}
+\textbf{Benchmarking and evaluating LLMs.} Owing to the advanced capabilities of LLMs, sophisticated benchmarking is essential to comprehensively assess their performance in both general and specialized domains \citep{Chang2024}. The evaluation of LLMs spans multiple fields, beginning with traditional core natural language processing (NLP) tasks such as sentiment analysis \citep{Lopezlira2023, zhang2023}, text classification \citep{yang2024accuracypoliticalbiasnews, zhang2024generationdrivencontrastiveselftrainingzeroshot}, and natural language inference \citep{mckenna2023sourceshallucinationlargelanguage}. In recent years, the development of diverse benchmarks has significantly expanded aspects of evaluating LLMs, enabling more comprehensive assessments of their capabilities. For example, the MMLU \citep{hendrycks2021MMLU} and MMLU-Pro \citep{wang2024MMLU-Pro} assess models on multi-disciplinary language understanding and reasoning, while Big-Bench Hard (BBH) \citep{suzgun2022BBH} evaluates their multi-step reasoning and algorithmic reasoning abilities. The GSM8K \citep{cobbe2021GSM8K} benchmark tests performance on grade-school-level mathematics, and HumanEval \citep{chen2021HumanEval} measures a model's capability in algorithmic reasoning. AlignBench is designed to evaluate the alignment of Chinese LLMs \citep{liu2023alignbench}, and HellaSwag \citep{zellers2019HellaSwag} focuses on commonsense reasoning by requiring LLMs to select the most plausible continuation of a given context. \citet{guo2023can} and \citet{huang2024social} assess the abilities of LLMs in science domains. With the development of agentic AI, there are many benchmarks designed to evaluate the agent-related capabilities of LLMs \citep{liu2023agentbench, chen2024scienceagentbench, chen2024gui, huang2023metatool}. Some benchmarks are also focusing on evaluating the trustworthiness of LLMs \citep{huang2024trustllm, wang2023decodingtrust, gaohonestllm, liu2025mm, huang2023trustgpt}. Besides capability evaluation, some recent works propose many evaluation paradigms. For instance, flexible protocols for dynamic evaluation have
+been advanced, exemplified by the recent initiatives DyVal \citep{zhu2023dyval} and DyVal 2 \citep{zhu2024dyval}. \citet{wu2024unigen} and \citet{bao2024autobench} both propose a dynamic evaluation framework powered by generative models.
+
+\textbf{Difficulty measuring.} Most previous works rely on human effort to classify question difficulty levels. For example, in benchmarks like MATH \citep{hendrycks2021math} and GPQA \citep{rein2023gpqa}, human experts annotate questions into predefined difficulty tiers. LingOly \citep{LingOly}, a linguistic reasoning benchmark, categorizes question difficulty into five levels by considering both semantic similarity to English and the complexity of required reasoning. The labeling process is time-consuming and lacks scalability. Unlike human labeling, OlympicArena \citep{OlympicArena} employs GPT-4V as an annotator to categorize question difficulty levels. MedConceptsQA \citep{MedConceptsQA}, on the other hand, determines difficulty levels based on the relative distances among answer choices within an undirected graph built by medical code. However, these approaches either introduce bias in difficulty assessment due to reliance on a single model or are domain-specific, limiting their generalizability to other fields.
+%In the medical domain, 
+% OlympicArena \citep{OlympicArena} is a comprehensive cognitive reasoning benchmark, that classifies question difficulty into three levels. These levels are determined by the cognitive abilities required to solve the questions, ranging from direct fact recall to logical or visual reasoning. 
+Recent work, Easy2Hard-Bench \citep{Easy2Hard-Bench}, applied two independent methods to quantify question difficulty: Item Response Theory (IRT) \citep{lord2008statistical} and Glicko-2 \citep{glickman2012example}. Unlike IRT, which assumes static difficulty parameters, RankLLM dynamically adjusts scores based on model performance, providing a more adaptive and accurate representation of difficulty. In contrast to Glicko-2, which relies on pairwise matchups, RankLLM employs a bidirectional score propagation approach, allowing question difficulty to be inferred from a broader set of solver interactions rather than isolated `matches', which provides a dataset-wide estimate of difficulty.
+
+
+\section{Proof of Convergence}
+\label{convergence_proof}
+
+
+\textbf{Convergence}. Let \( \Delta^{(t)} = \|\pi_Q^{(t)} - \pi_Q^{(t-1)}\|_1 + \|\pi_M^{(t)} - \pi_M^{(t-1)}\|_1 \) measure the change between iterations. The algorithm terminates when \( \Delta^{(t)} < \epsilon \) for predefined tolerance \( \epsilon \). For irreducible chains, convergence occurs at a geometric rate \( O(\alpha^t) \), typically requiring \( \log \frac{1}{\epsilon} \) iterations. An important consideration is the convergence speed in large-scale settings. In our experiments with 30 models and 35550 questions, we find that about 9 iterations of the bipartite propagation process are sufficient to reach a stable distribution of difficulty and competency scores. Each iteration primarily involves matrix-vector multiplications on \(A\) and \(\hat{A}\), making the approach computationally feasible even with tens of thousands of questions. The relation between the damping factor $\alpha$ and the speed of convergence is shown in \autoref{tab:deltas_by_damping_factor}.
+
+
+\begin{table}[ht]
+    \centering
+    \caption{$\Delta$ for different damping factors ($\alpha$) across iterations, indicating the difference between the stationary distribution and convergence.}
+    \label{tab:deltas_by_damping_factor}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{@{}ccccccccccc@{}}
+        \toprule[1pt]
+        \textbf{Iteration} & $\alpha$=0.10 & $\alpha$=0.20 &$\alpha$=0.30 &$\alpha$=0.40 &$\alpha$=0.50 & $\alpha$=0.60 & $\alpha$=0.70 & $\alpha$=0.80 &$\alpha$=0.90 & $\alpha$=1\\
+        \midrule
+        0 & 8.39e-02 & 1.68e-01 & 2.52e-01 & 3.37e-01 & 4.22e-01 & 5.07e-01 & 5.93e-01 & 6.80e-01 & 7.67e-01 & 8.55e-01 \\
+        1 & 1.86e-03 & 7.65e-03 & 1.77e-02 & 3.24e-02 & 5.20e-02 & 7.70e-02 & 1.08e-01 & 1.44e-01 & 1.88e-01 & 2.38e-01 \\
+        2 & 1.20e-06 & 2.00e-05 & 1.06e-04 & 3.48e-04 & 8.84e-04 & 1.91e-03 & 3.66e-03 & 6.49e-03 & 1.08e-02 & 1.70e-02 \\
+        3 & 6.11e-10 & 4.14e-08 & 5.00e-07 & 2.97e-06 & 1.20e-05 & 3.76e-05 & 9.99e-05 & 2.34e-04 & 4.99e-04 & 9.84e-04 \\
+        4 & 4.59e-13 & 1.19e-10 & 3.10e-09 & 3.17e-08 & 1.94e-07 & 8.54e-07 & 3.01e-06 & 9.02e-06 & 2.38e-05 & 5.70e-05 \\
+        5 & Converge & 6.28e-13 & 3.69e-11 & 6.63e-10 & 6.26e-09 & 3.92e-08 & 1.86e-07 & 7.16e-07 & 2.36e-06 & 6.85e-06 \\
+        6 & Converge & Converge & 3.41e-13 & 1.10e-11 & 1.65e-10 & 1.50e-09 & 9.78e-09 & 4.97e-08 & 2.09e-07 & 7.58e-07 \\
+        7 & Converge & Converge & Converge & 1.44e-13 & 3.33e-12 & 4.42e-11 & 3.94e-10 & 2.64e-09 & 1.41e-08 & 6.37e-08 \\
+        8 & Converge & Converge & Converge & Converge & 5.38e-14 & 1.03e-12 & 1.27e-11 & 1.12e-10 & 7.67e-10 & 4.30e-09 \\
+        9 & Converge & Converge & Converge & Converge & Converge & Converge & 3.27e-13 & 3.79e-12 & 3.32e-11 & 2.32e-10 \\
+        10 & Converge & Converge & Converge & Converge & Converge & Converge & Converge & 1.74e-13 & 1.87e-12 & 1.58e-11 \\
+        \bottomrule[1pt]
+    \end{tabular}
+    }
+\end{table}
+
+
+
+
+\begin{theorem}[Existence and Uniqueness of the Stationary Distribution]
+\label{thm:existence-uniqueness}
+Let \(P_{Q \to M} \in \mathbb{R}^{Q \times M}\) and $P_{M \to Q} \in \mathbb{R}^{M \times Q}$ be the row-stochastic matrices defined in \autoref{subsec:transition_matrices}. For any damping factor \(\alpha \in (0,1)\), the iterative process defined in \autoref{eq:iter_q} and \autoref{eq:iter_m} converges to a unique stationary distribution \((\pi_Q,\pi_M)\) satisfying
+
+\begin{align}
+\pi_M &= \alpha \,P_{Q \to M}^\top \pi_Q + (1-\alpha)\,\frac{\mathbf{1}_M}{M}, 
+\label{eq:thm_pi_m}\\
+\pi_Q &= \alpha \,P_{M \to Q}^\top \pi_M + (1-\alpha)\,\frac{\mathbf{1}_Q}{Q}.
+\label{eq:thm_pi_q}
+\end{align}
+Furthermore, \(\pi_Q\) and \(\pi_M\) have strictly positive entries.
+\end{theorem}
+
+\begin{proof}[Proof sketch of \autoref{thm:existence-uniqueness}]
+\textbf{Step 1: Reformulation as a Single Markov Chain.}  
+The alternating updates between $\pi_Q$ and $\pi_M$ in \autoref{eq:thm_pi_m} and~\autoref{eq:thm_pi_q} can be unified into a single Markov chain on an augmented state space of size $Q + M$. Define the combined state vector $\pi^{(t)} = \begin{bmatrix} \pi_Q^{(t)} \\ \pi_M^{(t)} \end{bmatrix}$. The iterative updates become:
+\[
+\pi^{(t+1)} = \alpha \mathcal{P}^\top \pi^{(t)} + (1-\alpha)\mathbf{v},
+\]
+where the block matrix $\mathcal{P} = \begin{bmatrix} 0 & P_{Q \to M} \\ P_{M \to Q} & 0 \end{bmatrix}$ preserves the bipartite transitions, and $\mathbf{v} = \begin{bmatrix} \frac{\mathbf{1}_Q}{Q} \\ \frac{\mathbf{1}_M}{M} \end{bmatrix}$ represents uniform teleportation.
+
+\textbf{Step 2: Damped markov chain interpretation.}  
+The combined dynamics correspond to a Markov chain with a transition matrix:
+\[
+T = \alpha \mathcal{P}^\top + (1-\alpha)\mathbf{v} \mathbf{1}_{Q+M}^\top,
+\]
+where $\mathbf{1}_{Q+M}$ is the all-ones vector. At each step, the chain either follows $\mathcal{P}^\top$ (with probability $\alpha$) or restarts uniformly via $\mathbf{v}$ (with probability $1-\alpha$), mirroring the damping mechanism in \autoref{eq:thm_pi_m}--\autoref{eq:thm_pi_q}.
+
+\textbf{Step 3: Irreducibility and aperiodicity.}  
+1) \textit{Irreducibility}: The teleportation term ensures every state can reach any other state in one step, as $(1-\alpha)\mathbf{v} > 0$ componentwise. 2) \textit{Aperiodicity}: Self-transitions occur with probability at least $(1-\alpha)\min\left(\frac{1}{Q}, \frac{1}{M}\right) > 0$, breaking periodicity inherent in the bipartite structure. Thus, $T$ is irreducible and aperiodic.
+
+\textbf{Step 4: Perron-Frobenius theorem application.}  
+By the Perron-Frobenius theorem for irreducible and aperiodic Markov chains, $T$ has a unique stationary distribution $\pi = \begin{bmatrix} \pi_Q \\ \pi_M \end{bmatrix}$ with $\pi > 0$, satisfying $\pi = T^\top \pi$. Substituting $T$ into this equation recovers the coupled updates in \autoref{eq:thm_pi_m}--\autoref{eq:thm_pi_q}, confirming $(\pi_Q, \pi_M)$ as the unique solution.
+Crucially, convergence iteration $t$ depends on the damping factor $\alpha$ and the desired precision $\epsilon$, but it is \textbf{independent of the scale of the problem, i.e., the number of questions $Q$ or models $M$}.
+\end{proof}
+
+\noindent This proof rigorously establishes \autoref{thm:existence-uniqueness} using notation consistent with the main text. The use of $\mathcal{P}$, $\mathbf{v}$, and damping factor $\alpha$ directly corresponds to the iterative updates in \autoref{eq:thm_pi_m}--\autoref{eq:thm_pi_q}, ensuring notational coherence.
+
+
+% \section{Limitation}
+% Human evaluation: It is important to note that human evaluations reflect a \textbf{group-average tendency} rather than an objective ground truth. However, by conducting a small-scale, blind evaluation, it ensures that our framework is not confined to a "machine-grading-machine" closed loop but is instead validated against human judgment.
+
+\section{Time Complexity Analysis}
+\label{sec:time_complexity_analysis}
+In this section we calculate and prove the time complexity of RankLLM in theory.
+
+Let $Q$ be the number of questions and $M$ be the number of models. The Correct-Response Matrix is denoted by $A \in \{0,1\}^{Q \times M}$, and the Incorrect-Response Matrix (transposed) is $\hat{A} = (\mathbf{1}^{Q \times M} - A)^\top \in \{0,1\}^{M \times Q}$. The transition matrix $P_{Q \to M} \in \mathbb{R}^{Q \times M}$ is derived from $A$, and $P_{M \to Q} \in \mathbb{R}^{M \times Q}$ is derived from $\hat{A}$.
+
+Each iteration of RankLLM primarily involves two sparse matrix-vector multiplications as defined in \autoref{eq:iter_q} and \autoref{eq:iter_m} of the main paper. The operation $P_{M \to Q}^\top \pi_M^{(t)}$ involves multiplying the transpose of $P_{M \to Q}$ (a $Q \times M$ sparse matrix) by the $M$-dimensional vector $\pi_M^{(t)}$, the computational cost of this product is proportional to the number of non-zero elements in $P_{M \to Q}$ plus the dimension of the output vector, i.e., $O(\text{nnz}(P_{M \to Q}) + Q)$. Similarly, the cost of the transposed product is $O(\text{nnz}(P_{Q \to M}) + M)$.
+
+The sum of non-zero elements across both original transition matrices, $\text{nnz}(P_{Q \to M}) + \text{nnz}(P_{M \to Q})$, represents the total number of correct and incorrect answers, which sum to $QM$. Specifically, $\text{nnz}(P_{Q \to M})$ is the total number of entries where $A_{ij}=1$, and $\text{nnz}(P_{M \to Q})$ is the total number of entries where $\hat{A}_{ji}=1$ (i.e., $A_{ij}=0$).
+
+Additional per-iteration operations, such as vector additions and scalar multiplications for incorporating the damping factor $\alpha$ and the uniform teleportation term, contribute $O(Q + M)$.
+
+Combining these, the total complexity for one iteration is: $O(QM + Q + M)=O(QM)$
+
+In typical scenarios the $QM$ term dominates $Q+M$. Therefore, the per-iteration complexity is effectively $O(QM)$. Thus, each iteration runs in $O(QM)$ time.
+Combining the number of iterations $T$ and the per-iteration complexity, the overall time complexity of RankLLM is:
+
+\begin{align}
+        O(T \cdot (QM + Q + M)) = O(\log(1/\epsilon) \cdot (QM + Q + M))=O(tQM)
+\end{align}
+
+Where \( \epsilon \) is the predefined tolerance value, and $t$ is the convergence iteration count.
+
+
+
+
+
+
+
+
+
+\section{Robustness Analysis}
+\label{app: robustness_ana}
+
+\subsection{Robustness to Single/Group Model Addition}
+\label{subsec:stability_model_addition}
+
+To assess RankLLM's ranking stability as the model pool composition evolves, simulating the integration of new models, we analyze its performance under perturbations. We consider scenarios analogous to incorporating a single new model or a small group of 5 new models into an existing evaluation set. This is achieved by examining the Spearman correlation ($\rho$) of question difficulty and model competency scores derived from reduced model pools (N-1 models via Leave-One-Out, and N-5 models via random subset removal) against the scores from the original full pool of N models. High correlations indicate that RankLLM's assessments remain consistent. The statistics for the N-5 scenario reflect averages over 10 trials. Results are summarized in \autoref{tab:loo_vs_random5_revised}.
+
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of RankLLM Robustness: Leave-One-Out (LOO) vs. Random Removal of 5 Models. LOO were conducted among every model in the pool(30 trials), Group removal were conducted as group with 10 trials each group. Values are averaged Spearman correlation($\rho$) over respective trials.}
+\label{tab:loo_vs_random5_revised}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& \textbf{LOO (Remove 1)} & \textbf{Random Removal (Remove 5)} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Question Difficulty Correlation}} \\
+\quad Mean Spearman $\rho$ & $0.9978 \pm 0.0024$ & $0.9863 \pm 0.0076$ \\
+\quad Max Observed $\rho$ Drop & 0.0100 & 0.0271 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Model Competency Correlation}} \\
+\quad Mean Spearman $\rho$ & 0.9998 & 0.9987 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Question Set Reduction}} \\
+\quad Mean Questions Removed & 32.9 & 217.9 \\
+\quad Max Questions Removed & 103 & 307 \\
+\quad Mean \% Reduction & 0.09$\%$ & 0.62$\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The analysis presented in \autoref{tab:loo_vs_random5_revised} underscores RankLLM's robust stability when its model pool composition evolves, akin to integrating new models.
+
+\textbf{Model Competency rank exhibited greater stability: }The mean Spearman correlation was exceptionally high, starting at 0.9997 (SD=0.0002) with one model removed and remaining at 0.9934 (SD=0.0069) even with 15 models removed. This highlights RankLLM's capability to maintain consistent relative model rankings despite considerable variations in the composition and size of the model evaluation pool.
+A more intuitive visualization is shown in \autoref{fig:robustness_random_removal}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/rankllm_removal_impact.pdf}
+    \caption{Impact of Random Model Subset Removal on RankLLM Stability. Top panel shows $\rho$ for question difficulty, and the bottom panel shows $\rho$ for model competency rank, both comparing results from the reduced model pool to the full model pool as $k$ models are removed. Error bars represent the standard deviation over multiple random removal trials for each $k$.}
+    \label{fig:robustness_random_removal}
+\end{figure}
+
+\textbf{RankLLM maintains high consistency in question difficulty rankings despite significant model pool variations.}
+When simulating the addition of a single model (N-1 pool correlated with the N-model pool), the Spearman correlation ($\rho$) for question difficulty remains exceptionally high at $0.9978 \pm 0.0024$. Even with a more substantial change, such as integrating a group of 5 models (N-5 pool correlated with N-model pool, a ~17\% pool size change), the correlation for question difficulty remains very strong at $0.9863 \pm 0.0076$. This indicates that the relative difficulty assessment of questions is largely preserved.
+
+\textbf{Model pool perturbations cause minimal changes to the effective question set.}
+RankLLM filters out questions universally solved or failed by the active model pool, and \autoref{tab:loo_vs_random5_revised} shows that adding new models (simulated via LOO or random removal) has limited effect on this filtering. Even when integrating five models, the average change was only 217.9 questions (about $0.62\%$ of the total), with a maximum of 307. This negligible impact ensures that nearly all questions continue contributing to the evaluation, and the exclusion of this small fraction does not disrupt the overall difficulty rankings, which remain highly stable.
+
+When viewed from the perspective of an evolving model pool, the system demonstrates strong resilience, ensuring its evaluations are dependable as new models are incorporated into the assessment framework, with model competency rankings being particularly robust.
+
+
+\subsection{Robustness to Dataset-Level Perturbation}
+\label{subsec:dataset_perturbation}
+
+To assess the influence of adding individual benchmark datasets on the final model rankings, we performed a leave-one-dataset-out analysis. The results are shown in \autoref{tab:dataset_loo}.
+
+\begin{table}[h!]
+\centering
+\caption{Robustness of RankLLM model competency rankings to dataset removal. Spearman $\rho$ correlation is calculated between rankings obtained after removing a dataset and the original rankings based on all datasets.}
+\label{tab:dataset_loo}
+\sisetup{table-format=1.4} % Set default format for S columns
+\begin{tabular}{@{}l S[table-format=5.0] S@{}} % Integer format for # Questions
+\toprule
+\textbf{Dataset Removed} & \textbf{{\# Questions}} & \textbf{{Model Rank Correlation ($\rho$)}} \\
+\midrule
+HellaSwag & 10042 & 0.9604 \\
+MMLU-Pro  & 12032 & 0.9626 \\
+MATH      & 5000  & 0.9884 \\
+GPQA      & 646   & 0.9973 \\
+GSM8K     & 1319  & 0.9973 \\
+BBH       & 6511  & 0.9973 \\
+\midrule[0.08em] % Slightly thicker rule to separate summary
+\multicolumn{2}{@{}l}{\textbf{Average Correlation}} & \bfseries 0.9839 \\ % Make average bold
+\multicolumn{2}{@{}l}{\textbf{Standard Deviation}} & 0.0162 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{RankLLM model competency rankings exhibit high overall stability across all different dataset combinations.}
+The high average Spearman correlation between model rankings derived from N-1 datasets and the full N-dataset ranking($0.9839\pm0.0162$) indicates that the relative model hierarchy established by RankLLM is largely consistent, even when any single dataset is newly introduced to or excluded from the evaluation pool. When simulating the addition of substantial datasets like MMLU-Pro ($12,032$ questions) or HellaSwag ($10,042$ questions) to the remaining pool, the model rank correlations were observed to be more perturbed compared to adding smaller datasets. However, the correlations in these scenarios ($0.9604$/$0,9626$) still indicate a strong preservation of the relative model ranking.
+
+These findings suggest that RankLLM provides model evaluations that are robust to variations in the specific suite of benchmark datasets used, irrespective of whether a large, broad dataset or a smaller, more specialized one is being integrated. This consistency points to its utility in generating more generalized assessments of model capabilities, less dependent on the idiosyncrasies of individual datasets.
+
+
+\section{Answer Distribution Across Difficulty}
+\label{Appendix Answer Dis Across Difficulty}
+
+As shown in \autoref{fig:pie_dis_correct_whole} (Highlighted in square box), a similar pattern emerged aligned with the case study in \autoref{Sec:case_study}: although GPT-4o answered slightly more questions correctly overall, Gemini-1.5-Pro outperformed it on difficult questions, achieving a 0.6\% higher accuracy rate in this category. Consequently, despite answering 2.9\% fewer medium-difficulty questions and achieving a lower overall accuracy rate, Gemini-1.5-Pro scored higher than GPT-4o under RankLLM, further emphasizing the impact of performance on high-difficulty questions. This real-world example corroborates the findings of our simulation, demonstrating RankLLM's ability to differentiate models based on their performance on challenging tasks.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Figures/all_family_ver_2.pdf}
+    \caption{Distribution of correctly answered questions by models across the whole dataset (leave-one-out).}
+    \label{fig:pie_dis_correct_whole}
+\end{figure}
+
+
+
+\section{Analysis on Correlation and Difference between RankLLM and Accuracy-Based Model Rankings}
+\label{sec:correlation_study}
+
+
+
+While RankLLM's competency scores exhibit a strong overall correlation with traditional accuracy-based rankings (Kendall's Tau $\tau = 0.876$, $p < 0.001$, as detailed in \autoref{tab:model_ranking_metrics_summary}), a closer examination reveals significant and insightful differences in how individual models and groups of models are ordered. This section delves into these inter-model ranking variations, underscoring RankLLM's ability to provide a more nuanced perspective on model capabilities than accuracy alone.
+\begin{table}[h!]
+\centering
+\caption{Summary of model ranking comparison metrics between rankLLM and accuracy.}
+\label{tab:model_ranking_metrics_summary}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric}                        & \textbf{Value}          \\ \midrule
+Mean Absolute Rank Change     & 1.60           \\
+Median Rank Change            & 1.00           \\
+Max Rank Change               & 4.00           \\
+Kendall's Tau Correlation     & 0.876(p<0.001)          \\
+Rank-Biased Overlap (RBO)     & 0.896          \\
+ICC1 (Absolute Agreement)     & 0.974          \\
+\bottomrule
+\end{tabular}
+\end{table}
+As summarized in \autoref{tab:model_ranking_metrics_summary}, the mean absolute rank change between the two methods is 1.60, with a median change of 1.0 rank position. Crucially, the maximum observed rank change for a model is 4 positions, indicating that for some models, the evaluation outcome under RankLLM can be substantially different from an accuracy-only assessment. The high Intraclass Correlation Coefficient (ICC1 = 0.974) suggest strong overall agreement in the rankings, yet the rank changes highlight the specific instances where RankLLM provides a distinct evaluation.
+
+\begin{wrapfigure}{r}{0.45\textwidth}
+    \vspace{-10pt}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/model_rank_difference.pdf}
+    \vspace{-20pt}
+    \caption{Absolute model rank difference distribution.}
+    \label{fig:model_rank_difference_histogram_appendix}
+    \vspace{-10pt}
+\end{wrapfigure}
+\subsection{Distribution of Model Rank Changes}
+The distribution of absolute rank changes (see \autoref{fig:model_rank_difference_histogram_appendix}) reveals that while a majority of models experience small shifts (6 models, or 20\%, have no rank change, a notable portion shift by 1 or more positions. These larger shifts are particularly interesting as they point to models whose performance on questions of varying difficulty is disproportionately affecting their RankLLM score compared to their simple accuracy.
+
+\subsection{Local Rank Displacement within Accuracy-Defined Tiers}
+To further investigate where these ranking differences are most pronounced, we analyzed the local rank displacement of models within windows defined by their accuracy ranks. \autoref{fig:w1_rank_disp}, \autoref{fig:w3_rank_disp}, \autoref{fig:w5_rank_disp}, and \autoref{fig:w10_rank_disp} illustrate the mean and maximum rank displacement for models when grouped into tiers by their accuracy ranking, using window sizes of 1, 3, 5, and 10 respectively.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/rank_displacement_trends_w1.pdf} 
+        \caption{Window Size = 1}
+        \label{fig:w1_rank_disp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/rank_displacement_trends_w3.pdf} 
+        \caption{Window Size = 3}
+        \label{fig:w3_rank_disp}
+    \end{subfigure}
+    \vskip\baselineskip 
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/rank_displacement_trends_w5.pdf} 
+        \caption{Window Size = 5}
+        \label{fig:w5_rank_disp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/rank_displacement_trends_w10.pdf}
+        \caption{Window Size = 10}
+        \label{fig:w10_rank_disp}
+    \end{subfigure}
+    \caption{Mean and Maximum Rank Displacement of RankLLM scores compared to Accuracy scores within different Accuracy-Rank based windows. Windows are defined by accuracy rank (e.g., "1-10" refers to models ranked 1st to 10th by accuracy).}
+    \label{fig:all_windowed_rank_disp}
+\end{figure}
+
+The trends observed in \autoref{fig:all_windowed_rank_disp} indicate varying degrees of rank displacement across accuracy-defined tiers:
+
+\textbf{Relatively High Stability in Top-Tier Model Rankings.}
+For the top 10 models as ranked by accuracy (window "1-10" in \autoref{fig:w10_rank_disp}), the mean displacement in RankLLM rank is comparatively low at 1.0, with a maximum displacement of 2.0. This suggests that among the highest-performing models by accuracy, RankLLM's rankings largely concur, although some re-ordering still occurs. The Kendall's Tau correlation within this specific window is very high ($0.867, p < 0.001$), indicating strong local rank agreement.
+
+\textbf{Increased Rank Volatility in Mid-Tier Models.}
+The subsequent group of models, those ranked 11-20 by accuracy (window "11-20" in \autoref{fig:w10_rank_disp}), shows increased rank displacement when evaluated by RankLLM. The mean displacement rises to 1.4, and the maximum displacement observed within this tier reaches 3.0. The local Kendall's Tau correlation ($0.733, p \approx 0.002$) remains statistically significant but is lower than that of the top tier, reflecting more substantial re-shuffling by RankLLM.
+
+\textbf{Pronounced Rank Displacement in Lower-Tier Models.}
+Models in the lower third of the accuracy ranking (window "21-30" in \autoref{fig:w10_rank_disp}) exhibit the highest mean displacement (2.4) and the overall maximum observed displacement of 4.0 rank positions. The local Kendall's Tau correlation drops further to $0.467$ ($p \approx 0.043$), indicating considerably weaker local rank agreement between accuracy and RankLLM in this tier. This suggests that for models with lower overall accuracy, RankLLM's difficulty-weighting mechanism has a more pronounced effect, leading to more substantial re-rankings based on performance on hard questions versus reliance on easier ones.
+
+\textbf{Individual Model Rank Fluctuations Illustrate Local Reordering.}
+When examining displacements at the individual model level (window size 1, \autoref{fig:w1_rank_disp}), fluctuations are evident across the spectrum. For instance, the model ranked 2nd by accuracy is displaced by 1 position in RankLLM, the model ranked 9th by accuracy is displaced by 2 positions, and models ranked 21st, 26th, and 28th by accuracy are all displaced by 4 positions in their respective RankLLM rankings. This highlights that even when broader trends might align, RankLLM provides distinct local orderings based on its difficulty-aware assessment.
+
+These windowed analyses demonstrate that while RankLLM broadly agrees with accuracy at the very top of the performance spectrum, its differentiation based on question difficulty becomes more apparent and impactful in the middle and lower tiers of accuracy rankings. This is where the ability to correctly answer challenging questions, or the failure to do so, most significantly revises a model's perceived competency compared to a simple count of correct answers. The maximum displacement of 4 rank positions underscores that RankLLM can lead to meaningfully different conclusions about relative model strengths, particularly for models with nuanced performance profiles across varying question difficulties.
+
+\section{Experiment Details}
+\label{app:model_details}
+
+To ensure optimal performance and compatibility across our experiments, we employed a combination of advanced software libraries and frameworks, including Together AI 1.2.1, OpenAI 1.30.3, vLLM 0.5.5, FlashInfer 0.1.5+cu124, Flash-Attn 2.6.3, Torch 2.4.0, Google Generative AI 0.7.2, torch 2.5.1 and CUDA 12.4.
+
+\subsection{Dataset \& Prompt.} We adhered to the standard configurations outlined in the respective original benchmarks used in our experiments. For the benchmarks BBH, MMLU-Pro, GSM8k, GPQA, MATH, and HellaSwag, we utilized 5-shot prompting combined with Chain of Thought (CoT) reasoning. These strategies were chosen to align with the original settings for each respective benchmark. Temperature were set to 0 to ensure reproducibility.
+
+\subsection{Model Abbreviation.} For simplicity, we use some model abbreviations in figures and tables. Specifically, DeepSeek-Coder-Lite is DeepSeek-Coder-V2-Lite-Instruct, Qwen2.5-3B is Qwen2.5-3B-Instruct, Qwen2.5-1.5B is Qwen2.5-1.5B-Instruct, Qwen2.5-Math-1.5B is Qwen2.5-Math-1.5B-Instruct, Mistral-7B-v0.3 is Mistral-7B-Instruct-v0.3, DeepSeek-Chat-Lite is DeepSeek-V2-Lite-Chat, Qwen2.5-0.5B is Qwen2.5-0.5B-Instruct, Llama-3.2-3B is Llama-3.2-3B-Instruct, Llama-3.2-1B is Llama-3.2-1B-Instruct.
+
+\begin{table*}[h!]
+    \renewcommand{\arraystretch}{1.1}
+    \caption{The information of selected models in RankLLM.}
+    \vspace{0.5em}
+    \centering
+    \scalebox{0.66}{
+    \begin{tabular}{c c c c c c}  
+        \toprule[1pt]
+        \textbf{Model Name} & \textbf{Size} & \textbf{Developer} & \textbf{Version} & \textbf{Context Length} & \textbf{Open Weight} \\
+        \hline
+        \texttt{ChatGPT-4o \citep{openai2024gpt4ocard}} & N/A & OpenAI & Aug 2024 & 128K & \ding{55}\\
+        \texttt{ChatGPT4o-mini \citep{openai2024gpt4}} & N/A & OpenAI & July 2024 & 128K & \ding{55}\\
+        \rowcolor{moonwhite}\texttt{DeepSeek-V3\citep{deepseekai2024deepseekv3technicalreport}} & 671B & DeepSeek & Dec 2024 & 64K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{DeepSeek-Coder-V2-Lite-Instruct\citep{deepseekai2024deepseekcoderv2breakingbarrierclosedsource}} & 15.7B & DeepSeek & June 2024 & 32K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{DeepSeek-V2-Lite-Chat\citep{deepseekai2024deepseekcoderv2breakingbarrierclosedsource}} & 15.7B & DeepSeek & May 2024 & 32K & \ding{51}\\
+        \texttt{Gemini-1.5-Pro\citep{geminiteam2024gemini15unlockingmultimodal}} & N/A & Google & May 2024 & 2M & \ding{55}\\
+        \texttt{Gemini-1.5-Flash\citep{geminiteam2024gemini15unlockingmultimodal}} & N/A & Google & May 2024 & 1M & \ding{55}\\
+        \texttt{Gemma-2-27b-it\citep{gemmateam2024gemma2improvingopen}} & 27.2B & Google & June 2024 & 8K & \ding{51}\\
+        \texttt{Gemma-2-9b-it\citep{gemmateam2024gemma2improvingopen}} & 9.B & Google & June 2024 & 8K & \ding{51}\\
+        \texttt{Gemma-2-2b-it\citep{gemmateam2024gemma2improvingopen}} & 2.2B & Google & June 2024 & 8K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Llama-3.1-8B-Instruct\citep{grattafiori2024llama3herdmodels}} & 8.03B & Meta & July 2024 & 128K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Llama-3.2-3B-Instruct\citep{grattafiori2024llama3herdmodels}} & 3.21B & Meta & Sep. 2024 & 128K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Llama-3.2-1B-Instruct\citep{grattafiori2024llama3herdmodels}} & 1.24B & Meta & Sep. 2024 & 128K & \ding{51}\\
+        \texttt{Mistral-7B-Instruct-v0.3\citep{jiang2023mistral7b}} & 7.25B & Mistral AI & May 2024 & 32K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Phi-3-medium-128k-instruct\citep{abdin2024phi3technicalreporthighly}} & 14B & Microsoft & May 2024 & 128K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Phi-3-small-128k-instruct\citep{abdin2024phi3technicalreporthighly}} & 7.39B & Microsoft & May 2024 & 128K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Phi-3.5-mini-128k-instruct\citep{abdin2024phi3technicalreporthighly}} & 3.82B & Microsoft & Aug 2024 & 128K & \ding{51}\\
+        \texttt{Qwen2-7B-Instruct \citep{qwen2}} & 7.62B & Qwen & June 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2-Math-7B-Instruct \citep{qwen2}} & 7.62B & Qwen & June 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2-1.5B-Instruct \citep{qwen2}} & 1.54B & Qwen & June 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2-Math-1.5B-Instruct \citep{qwen2}} & 1.54B & Qwen & June 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2-0.5B-Instruct \citep{qwen2}} & 0.49B & Qwen & June 2024 & 32K & \ding{51}\\
+        \texttt{Qwen2.5-7B-Instruct \citep{qwen2}} & 7.62B & Qwen & Sep. 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2.5-Math-7B-Instruct \citep{qwen2}} & 7.62B & Qwen & Sep. 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2.5-1.5B-Instruct \citep{qwen2}} & 1.54B & Qwen & Sep. 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2.5-Math-1.5B-Instruct \citep{qwen2}} & 1.54B & Qwen & Sep. 2024 & 131K & \ding{51}\\
+        \texttt{Qwen2.5-3B-Instruct \citep{qwen2}} & 3.09B & Qwen & Sep. 2024 & 131K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Yi-1.5-34B-Chat \citep{yi}} & 34.4B & 01-AI & May 2024 & 16K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Yi-1.5-9B-Chat \citep{yi}} & 8.83B & 01-AI & May 2024 & 16K & \ding{51}\\
+        \rowcolor{moonwhite}\texttt{Yi-1.5-6B-Chat \citep{yi}} & 6.06B & 01-AI & May 2024 & 16K & \ding{51}\\
+        \toprule[1pt]
+    \end{tabular}
+    }
+    \label{tab:model_info}
+\end{table*}
+
+
+
+\subsection{Evaluation Protocol}
+\label{subsec:humaneval_detail}
+To ensure robust human evaluations, we implemented four key design principles:
+1) Discipline selection: Varied domains (e.g., mathematics, computer science, commonsense reasoning) with matched pair disciplines.
+2) Blind judgments: Evaluators were unaware of model or peer judgments. 
+
+Each of the 20 evaluators assessed 70 randomly ordered question pairs via a verification interface (\autoref{appendix_verification}) to mitigate order bias. We computed two primary alignment metrics:
+1) Individual Alignment: For each evaluator, the percentage of their non-skipped judgments ($V_1$–$V_{20}$) aligning with method predictions.
+2) Consensus Alignment: The proportion of questions where a method's prediction matches the majority of human judgment. For the set of non-skipped questions $Q$, this is defined as:
+{
+\begin{align}
+\text{Consensus} = \frac{1}{|Q|} \sum_{q \in Q} \mathbb{I}\left( \text{pred}_q = \operatorname*{arg\,max}_{j \in \mathcal{V}_q} \text{count}_q(j) \right)
+\end{align}
+\vspace{-15pt}
+}
+
+\textbf{Evaluator Information.} Our human evaluation involved a total of 20 participants. This pool included the two authors and 18 current students not holding terminal degrees, ranging from associate-level to PhD candidates. To ensure a diverse range of perspectives, participants were recruited from various academic backgrounds, and gender balance was also considered. All evaluators possessed strong English proficiency, enabling effective task completion. \autoref{tab:evaluator_diversity} summarizes the academic fields and educational levels of the 18 student evaluators.
+
+\begin{table}[h!]
+\centering
+\caption{Diversity of Human Evaluator Pool (N=18, excluding authors).}
+\label{tab:evaluator_diversity}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Academic Field} & \textbf{Undergraduate} & \textbf{Graduate (Master's)} & \textbf{PhD Candidate} & \textbf{Associate Degree} & \textbf{Total by Field} \\
+    \midrule
+    Computer Science & 4 & 1 & 1 & 0 & 6 \\
+    Other Engineering & 2 & 1 & 0 & 0 & 3 \\
+    Arts & 1 & 1 & 0 & 0 & 2 \\
+    Business & 1 & 1 & 0 & 0 & 2 \\
+    Humanities & 3 & 0 & 0 & 1 & 4 \\
+    Social Sciences & 2 & 0 & 0 & 1 & 3 \\
+    \midrule
+    \textbf{Total by Level} & \textbf{13} & \textbf{4} & \textbf{1} & \textbf{2} & \textbf{20 (incl. 2 authors)} \\
+    \bottomrule
+    \end{tabular}%
+} 
+\end{table}
+
+Evaluators with backgrounds in computer science, mathematics, and engineering had all completed formal coursework in calculus, probability, and statistics, providing them with solid quantitative foundations. In contrast, participants from the arts, social sciences, and humanities may not have received such training. To accommodate differences in subject knowledge, participants were allowed to voluntarily skip domain-specific questions if they felt unqualified to answer them. This mechanism helped minimize the influence of unfamiliar content on the evaluation process.
+
+Domain-specific questions requiring technical expertise were handled by participants with the appropriate background, while common sense reasoning tasks were completed by all evaluators. This design ensured that our human evaluation captured both specialized capabilities and general reasoning performance across a diverse participant pool.
+
+
+\subsection{IRT Baseline Configurations}
+\label{Time_comp_irt_setting}
+To provide a robust comparison, we implemented and configured three Item Response Theory (IRT) baseline models. These configurations, detailed below, were chosen to give the IRT models ample opportunity to converge and perform optimally, even on the relatively small 100-question dataset used in our controlled simulation (\autoref{Sec:case_study}).
+
+\textbf{1PL IRT (Rasch Model) and 2PL IRT}:
+Both the 1-Parameter Logistic (1PL) IRT model, also known as the Rasch model (where item discrimination is fixed at 1), and the 2-Parameter Logistic (2PL) IRT model were fitted by maximizing the log-likelihood of the observed response matrix. Optimization was performed using the L-BFGS-B algorithm, a quasi-Newton method suitable for bounded parameter estimation. A maximum of 1000 iterations was permitted for the optimization process. To enhance parameter stability and prevent extreme values, L2 regularization with a coefficient of $0.01$ was applied to both model abilities ($\theta$) and item difficulties ($\beta$). For the 2PL model, L2 regularization was additionally applied to the item discrimination parameters ($\alpha$) centered around 1 (i.e., penalizing $(\alpha-1)^2$), encouraging discriminations to be in a standard range. Parameter bounds were enforced during optimization: abilities and difficulties were constrained to the interval $[-5, 5]$, and discrimination parameters for the 2PL IRT were constrained to $[0.1, 5]$ to ensure positivity and interpretability.
+
+\textbf{Multidimensional IRT (Multi-IRT)}:
+We implemented a Multidimensional IRT (MIRT) model configured with $D=3$ latent dimensions. This choice was made to explore a more complex latent trait structure, though we acknowledge that estimating parameters for three dimensions from a 100-question dataset can be challenging. The MIRT model was trained for 1000 epochs using the Adam optimizer with a learning rate of $0.01$. Parameter estimation employed variational inference (VI), where the true posterior distributions of abilities, difficulties, and discriminations were approximated. Standard Normal distributions, $\mathcal{N}(0,1)$, served as priors for all model parameters (abilities, difficulties, and per-dimension discrimination values). For the variational posterior approximation, we utilized a mean-field approach where the posterior for each parameter was modeled as a Normal distribution with a learnable mean and a fixed standard deviation of 1. The model was trained by maximizing the Evidence Lower Bound (ELBO). The reported ability scores for Multi-IRT are the L2 norm of the per-model multidimensional ability vectors, subsequently min-max scaled to a 0-100 range, similar to other IRT models and RankLLM scores for comparability.
+
+
+\section{Asset Licensing and Terms of Use}
+\label{app:licenses}
+This appendix details the licensing information for all software libraries, datasets, benchmarks, and language models utilized in the experiments presented in this paper. Ensuring compliance with the respective terms of use is critical for reproducible and ethical research.
+
+\subsubsection{Software Library Licenses}
+The software libraries employed in this research are governed by a variety of open-source licenses, predominantly permissive ones, which facilitate their use in academic and research settings. \autoref{tab:software_licenses_app} provides a summary.
+
+\begin{table*}[h!]
+    \renewcommand{\arraystretch}{1.1}
+    \centering
+    \caption{Software Library Licenses}
+    \label{tab:software_licenses_app}
+    \scalebox{0.9}{% % Adjusted scalebox
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Library} & \textbf{Version} & \textbf{License} \\
+        \midrule
+        Together AI Python SDK & 1.2.1 & Apache License 2.0 \\
+        OpenAI Python Library & 1.30.3 & Apache License 2.0 \\
+        vLLM & 0.5.5 & Apache License 2.0 \\
+        FlashInfer & 0.1.5+cu124 & Apache License 2.0 \\
+        Flash-Attn & 2.6.3 & BSD 3-Clause \\
+        Torch (PyTorch) & 2.4.0 & BSD 3-Clause \\
+        Google Generative AI SDK & 0.7.2 & Apache License 2.0 \\
+        torch (PyTorch) & 2.5.1 & BSD 3-Clause \\
+        NVIDIA CUDA Toolkit & 12.4 & NVIDIA CUDA Toolkit EULA \\ 
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}
+
+\paragraph{Notes on Software Library Licenses:}
+\textbf{Together AI Python SDK 1.2.1} is licensed under Apache 2.0, as confirmed by its official repository. Community SDKs may vary.
+\textbf{OpenAI Python Library 1.30.3} is licensed under Apache 2.0 according to its official repository, though older PyPI versions might indicate MIT; the current repository is considered authoritative.
+\textbf{vLLM 0.5.5} is licensed under Apache 2.0, as per its PyPI page and official repository.
+\textbf{FlashInfer 0.1.5+cu124} is licensed under Apache 2.0, with the "+cu124" denoting CUDA 12.4 compatibility.
+\textbf{Flash-Attn 2.6.3} is licensed under BSD 3-Clause, according to its official repository.
+\textbf{PyTorch (Torch 2.4.0 \& 2.5.1)} is licensed under BSD 3-Clause, as confirmed by its official repository and PyPI for version 2.5.1.
+\textbf{Google Generative AI SDK 0.7.2} is licensed under Apache 2.0, as per its official repository. Newer developments may be in `google-genai` under the same license.
+\textbf{NVIDIA CUDA Toolkit 12.4} is governed by the NVIDIA CUDA Toolkit EULA, a proprietary license permitting development and specific redistribution.
+
+\subsubsection{Dataset and Benchmark Licenses}
+The datasets and benchmarks employed are governed by various open-source licenses or public domain dedications. \autoref{tab:dataset_licenses_app} summarizes this information.
+
+\begin{table*}[h!]
+    \renewcommand{\arraystretch}{1.1}
+    \centering
+    \caption{Dataset and Benchmark Licenses}
+    \label{tab:dataset_licenses_app}
+    \scalebox{0.9}{% % Adjusted scalebox
+    \begin{tabular}{p{5cm}p{9cm}} % Adjusted column widths
+        \toprule
+        \textbf{Dataset/Benchmark} & \textbf{Stated License(s)} \\
+        \midrule
+        BBH (Big-Bench Hard) \citep{suzgun2022BBH} & Apache 2.0 (for BIG-Bench \citep{srivastava2023Big-Bench}) / MIT (for specific BBH repository by Suzgun et al.) \\
+        MMLU-Pro \citep{wang2024MMLU-Pro} & Apache License 2.0 \\
+        GSM8k \citep{cobbe2021GSM8K} & MIT License (likely, from original OpenAI repository) \\
+        GPQA \citep{rein2023gpqa} & MIT License \\
+        MATH \citep{hendrycks2021math} & MIT License \\
+        HellaSwag \citep{zellers2019HellaSwag} & MIT License (original author's repository) \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}
+
+\paragraph{Notes on Dataset and Benchmark Licenses:}
+\textbf{BBH} is derived from BIG-Bench \citep{srivastava2023Big-Bench}, which is under Apache 2.0. The specific repository for BIG-Bench Hard by \citet{suzgun2022BBH} uses an MIT license. The source utilized determines the applicable license.
+\textbf{MMLU-Pro} is clearly licensed under Apache 2.0 by TIGER-AI-Lab \citep{wang2024MMLU-Pro}.
+\textbf{GSM8k}, as originally released by OpenAI \citep{cobbe2021GSM8K}, is likely under an MIT License. It's important to note that variants like GSM8K-Platinum may use CC-BY-4.0; the specific source license is key.
+\textbf{GPQA} by \citet{rein2023gpqa} is under an MIT License. The SuperGPQA variant uses ODC-BY.
+\textbf{MATH} dataset by \citet{hendrycks2021math} is clearly MIT licensed.
+\textbf{HellaSwag}, from the original authors' repository \citep{zellers2019HellaSwag}, is under an MIT License. Other platforms hosting HellaSwag (e.g., Kaggle: CC0; Hugging Face/jon-tow: CC BY NC 4.0) may have different licenses; the original MIT license was considered authoritative for the version used.
+
+\subsubsection{Language Model Licensing and Terms of Use}
+Language models are subject to API service agreements or specific open-weight licenses. \autoref{tab:model_licenses_terms_app} provides an overview.
+
+\begin{table*}[h!]
+    \renewcommand{\arraystretch}{1.1}
+    \centering
+    \caption{Language Model Licensing and Terms Overview}
+    \label{tab:model_licenses_terms_app}
+    \scalebox{0.85}{% % Adjusted scalebox
+    \begin{tabular}{p{6cm}p{8cm}} % Adjusted column widths
+        \toprule
+        \textbf{Model Family/Provider} & \textbf{Primary Governing Terms} \\
+        \midrule
+        OpenAI (ChatGPT series, GPT-4o \citep{openai2024gpt4ocard}, GPT-4o-mini \citep{openai2024gpt4technicalreport}) & OpenAI Usage Policies \& Services Agreement \\
+        Google Gemini (API: Gemini-1.5-Pro, Gemini-1.5-Flash \citep{geminiteam2024gemini15unlockingmultimodal}) & Google APIs ToS \& Gemini API Additional ToS \\
+        Google Gemma (Open Weights: Gemma-2 series \citep{gemmateam2024gemma2improvingopen}) & Gemma Terms of Use \\
+        Meta Llama (Llama 3.1, Llama 3.2 series \citep{grattafiori2024llama3herdmodels}) & Llama Community License Agreement \& Acceptable Use Policy \\
+        DeepSeek AI (DeepSeek-V3 \citep{deepseekai2024deepseekv3technicalreport}, Coder-V2-Lite, V2-Lite-Chat \citep{deepseekai2024deepseekcoderv2breakingbarrierclosedsource}) & DeepSeek Model License / MIT License (varies by model) \\
+        Mistral AI (Mistral-7B-Instruct-v0.3 \citep{jiang2023mistral7b}) & Apache License 2.0 \\
+        Alibaba Qwen (Qwen2, Qwen2.5 series \citep{qwen2}) & Apache License 2.0 (most) / Qwen RESEARCH LICENSE (Qwen2.5-3B-Instruct) \\
+        01.AI Yi (Yi-1.5 series \citep{yi}) & Apache License 2.0 \\
+        Microsoft Phi (Phi-3, Phi-3.5 series \citep{abdin2024phi3technicalreporthighly}) & MIT License \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}
+
+\paragraph{Notes on Language Model Licenses:}
+\textbf{OpenAI Models'} API use is governed by OpenAI's Usage Policies and Services Agreement. Customer Content (input/output for paid API tiers) is not used for training OpenAI models, as per their Services Agreement.
+\textbf{Google Gemini API} is governed by Google APIs Terms of Service and the Gemini API Additional Terms of Service. Data usage for improvement depends on the service tier, according to the Gemini API Terms of Service.
+\textbf{Google Gemma Open Weights} are governed by the Gemma Terms of Use, allowing modification and distribution with attribution and adherence to a Prohibited Use Policy.
+\textbf{Meta Llama Models} are released under version-specific Llama Community License Agreements, requiring attribution and adherence to an Acceptable Use Policy (AUP). Commercial use by entities with over 700 million monthly active users typically requires a separate license, as detailed in the Llama 3 Community License, for example.
+\textbf{DeepSeek AI Models'} code is often MIT licensed. Some model weights are also MIT (e.g., V3-0324 release), while others are under a custom DeepSeek Model License with use restrictions. The specific license for each model must be checked.
+\textbf{Mistral AI Models}, such as Mistral-7B-Instruct-v0.3 \citep{jiang2023mistral7b}, are available under Apache 2.0. Premier models may have different licenses.
+\textbf{Alibaba Qwen Models} are mostly Apache 2.0. However, specific versions like Qwen2.5-3B-Instruct use a non-commercial Qwen RESEARCH LICENSE AGREEMENT. The license for each specific model should be verified.
+\textbf{01.AI Yi Models'} open-source releases \citep{yi} are under Apache 2.0.
+\textbf{Microsoft Phi Models}, such as those described by \citet{abdin2024phi3technicalreporthighly}, are generally released under the permissive MIT License.
+
+\paragraph{Compliance Statement}
+To the best of the authors' knowledge, and based on the diligent research of the licenses and terms detailed herein, the use of all software, datasets, benchmarks, and language models in this study complies with their respective governing terms and conditions. This proactive approach to documenting and adhering to licensing requirements is fundamental to responsible and ethical AI research.
+
+
+\section{Limitations}
+\label{sec:limitations}
+
+While RankLLM offers a novel approach to difficulty-aware LLM evaluation, we acknowledge several limitations that merit further exploration.
+
+\textbf{Difficulty is inherently hard to define.}  
+RankLLM treats it as an emergent property derived from model responses rather than as a fixed ground truth.
+
+
+
+
+\section{Broader Impacts}
+\label{sec:broader_impacts}
+The RankLLM framework, by introducing a novel method for quantifying question difficulty and model competency simultaneously, has several potential broader impacts across various fields related to Large Language Model (LLM) development and application.
+
+\textbf{Advancements in LLM Evaluation.}
+RankLLM offers a more nuanced and fine-grained approach to LLM evaluation compared to traditional accuracy-based metrics. By explicitly accounting for question difficulty, it can provide a fairer and more insightful assessment of model capabilities, especially for models that excel at complex reasoning versus those that perform well on simpler tasks. This can lead to more reliable benchmarking and leaderboards, helping researchers and developers better understand true model advancements, and facilitate better identification of specific strengths and weaknesses in LLMs, thereby guiding targeted improvements.
+
+\textbf{Difficulty Quantization and Dataset Curation.}
+A significant contribution of RankLLM is its ability to dynamically quantify question difficulty based on model performance. This has direct applications in several areas. \textbf{Automated Dataset Curation/Filtration:} Difficulty scores can be used to filter existing datasets to create subsets with specific difficulty profiles (e.g., a benchmark of only "hard" questions for advanced reasoning assessment, or "easy" questions for fundamental capability checks as shown in \autoref{fig:question_6benchmarks}), aiding in the creation of more targeted training and evaluation sets. \textbf{Educational Applications:} Quantified difficulty levels could assist in developing adaptive learning systems or selecting appropriate educational content tailored to a user's proficiency. \textbf{Challenging Benchmark Creation:} The framework can identify questions that consistently challenge even the most competent models, aiding in the collection of truly difficult problems to push the boundaries of LLM reasoning.
+
+\textbf{Scalable Alternative to Human Annotation for Difficulty Assessment.}
+Traditionally, assessing question difficulty relies heavily on manual human annotation, which is time-consuming, expensive, and can be subjective. RankLLM, especially when leveraged with a diverse set of open-weight models (as demonstrated by their strong performance in \autoref{fig:correlation_heatmaps}), offers a fast and scalable alternative. It can rapidly assign difficulty scores to large question sets without direct human intervention for each question, making difficulty-aware evaluation more accessible. Furthermore, it provides a dynamic and adaptive system; as models evolve, RankLLM can be re-run to update difficulty scores, reflecting the current capabilities of the LLM landscape, unlike static human labels.
+
+\textbf{Potential Negative Impacts and Considerations.}
+While the aim is positive, any powerful evaluation tool could have unintended consequences. \textbf{Over-Optimization/Gaming:} If RankLLM becomes a standard, there's a risk models might be specifically optimized to perform well on its difficulty-weighted metrics, potentially at the expense of other unmeasured but important capabilities; however, the dynamic nature of difficulty based on a diverse model pool mitigates this to some extent. \textbf{Bias Amplification from Model Pool:} If the "annotator" model pool used in RankLLM is itself biased (e.g., performs poorly on certain types of questions or favors specific answer styles), these biases could be reflected in the assigned difficulty scores and subsequent model competency rankings, underscoring the importance of a diverse model pool as highlighted in \autoref{fig:difficulty_distribution_by_group} and \autoref{fig:human_alignment_by_group}. \textbf{Misinterpretation of Scores:} Difficulty and competency scores are relative and context-dependent; misinterpreting them as absolute measures of intelligence or capability could lead to flawed conclusions.
+
+To mitigate potential negative impacts, transparency in how RankLLM scores are generated, the composition of the model pool, and continuous validation against human judgment (as done in \autoref{subsec: human_alignment}) are crucial. Furthermore, RankLLM should be seen as one tool among many for a holistic understanding of LLM capabilities.
+
+Overall, RankLLM has the potential to significantly improve the rigor and utility of LLM evaluations, aid in data curation, and provide a scalable method for understanding question difficulty. Its development underscores a shift towards more sophisticated, data-driven approaches to assessing and understanding advanced AI systems.
+
+
+
+\definecolor{framecolor}{HTML}{A2D2FF}
+\definecolor{backcolor}{HTML}{E0F1FF}
+\definecolor{titleback}{HTML}{A2D2FF}
+\newtcolorbox[auto counter, number within=section]{promptbox}[2][]{%
+    colframe=framecolor, % Frame color
+    colback=backcolor,         % Background color
+    coltitle=black,         % Title color
+    fonttitle=\bfseries,    % Title font
+    colbacktitle=titleback,   % Title background color
+    title={Prompt \thetcbcounter: #2}, % Custom title format
+}
+\newpage
+\begin{promptbox}{Example Prompt of BBH, few-shot CoT Prompts are formed by original research team}
+You are a logic expert, you are given questions that involve enumerating objects and asking the model to count them.\\
+\\
+Example 1:\\
+<Example Question 1>\\
+Answer: \\
+<Example Answer 1>\\
+\\
+Example 2:\\
+<Example Question 2>\\
+Answer: \\
+<Example Answer 2>\\
+\\
+Example 3:\\
+<Example Question 3>\\
+Answer: \\
+<Example Answer 3>\\
+\\
+Example 4:\\
+<Example Question 4>\\
+Answer: \\
+<Example Answer 4>\\
+\\
+Example 5:\\
+<Example Question 5>\\
+Answer:\\
+<Example Answer 5>\\
+\\
+1. \textbf{Answer Formatting}:\\
+   - \textbf{Multiple Choice Questions with Options}: Only select from the provided options (e.g., A, B, C, or D). If you calculate a numerical answer (e.g., "10") that matches an option, respond with the corresponding option letter (e.g., "\boxed{A}"), \textbf{not} the number itself. Failing to select the option will be marked as incorrect.\\
+   - \textbf{Short Answer Questions}: Provide the final answer in the format "\boxed{X}", where X is the correct answer. Do not include any additional formatting or explanations inside "$\boxed{}$". Do not answer only the serial number as well, Remember if answer is 1.Henry, respond with "\boxed{Henry}" but not "\boxed{1}". \\
+\\
+2. \textbf{Answer Example}:\\
+   - For multiple choice: If the calculated answer is 10 and "10" corresponds to option C, respond with "\boxed{C}".\\
+   - For math questions: If the correct answer is "42," respond with "\boxed{42}".\\
+   - For short answer question other than math, Remember if answer is 1.Henry, respond with "\boxed{Henry}" but not "\boxed{1}".\\
+\\
+3. \textbf{Additional Instructions}:\\
+   - Place any reasoning or calculations outside of the "\boxed{}" notation if necessary.\\
+   - Use "\boxed{}" only for the final answer.\\
+\\
+4. \textbf{Think step by step and answer carefully}.\\
+   - You must think before answering the question.\\
+   - You must answer step by step.\\
+Question: <question>\\
+\end{promptbox}
+
+\begin{promptbox}{Example Prompt of GSM8K, CoT Prompts are sampled from original test set}
+You are a math expert, and you are tasked with answering questions in math with example to reference.\\
+\\
+Example 1:\\
+<Example Question 1>\\
+Answer: \\
+<Example Answer 1>\\
+\\
+Example 2:\\
+<Example Question 2>\\
+Answer: \\
+<Example Answer 2>\\
+\\
+Example 3:\\
+<Example Question 3>\\
+Answer: \\
+<Example Answer 3>\\
+\\
+Example 4:\\
+<Example Question 4>\\
+Answer: \\
+<Example Answer 4>\\
+\\
+Example 5:\\
+<Example Question 5>\\
+Answer:\\
+<Example Answer 5>\\
+\\
+You've finished reading all the examples\\
+Now read the question carefully and answer according to the following guidelines:\\
+
+1. \textbf{Answer Formatting}:\\
+   - \textbf{Multiple Choice Questions with Options}: Only select from the provided options (e.g., A, B, C, or D). If you calculate a numerical answer (e.g., "10") that matches an option, respond with the corresponding option letter (e.g., "\boxed{A}"), \textbf{not} the number itself. Failing to select the option will be marked as incorrect.\\
+   - \textbf{Short Answer Questions}: Provide the final answer in the format "\boxed{X}", where X is the correct answer. Do not include any additional formatting or explanations inside "\boxed{}". Do not answer only the serial number as well, Remember if answer is 1.Henry, respond with "\boxed{Henry}" but not "\boxed{1}". \\
+\\
+2. \textbf{Answer Example}:\\
+   - For multiple choice: If the calculated answer is 10 and "10" corresponds to option C, respond with "\boxed{C}".\\
+   - For math questions: If the correct answer is "42," respond with "\boxed{42}".\\
+   - For short answer question other than math, Remember if answer is 1.Henry, respond with "\boxed{Henry}" but not "\boxed{1}".\\
+   \\
+3. \textbf{Additional Instructions}:\\
+   - Place any reasoning or calculations outside of the "\boxed{}" notation if necessary.\\
+   - Use "\boxed{}" only for the final answer.\\
+   \\
+4. \textbf{Think step by step and answer carefully}.\\
+   - You must think before answering the question.\\
+   - You must answer step by step.\\
+Question: <question>
+\end{promptbox}
+
+
+
+
+\section{Verification Test Example}
+\label{appendix_verification}
+\begin{promptbox}{Verification Test Example}
+Welcome to RankLLM Test Program!\\
+\\
+Please enter your First Name for identification:\\
+
+===== Now at Group 1 / 100 (Group ID: 0) =====\\
+\\
+Progress: [------------------------------] 0.0\%\\
+\\
+1. Question: \\
+Evaluate the expression \[
+(751 - 745) + (748 - 742) + (745 - 739) + (742 - 736) + \cdots + (499 - 493) + (496 - 490).
+\]
+
+2. Question: \\
+What is the value of the inflection point of \( f(x) = \frac{10 \ln{x}}{x^2} \)? \\
+
+A.\quad 2.000 \quad B.\quad 1.587 \quad C.\quad 0.693 \quad D.\quad 1.203 \quad E.\quad 3.014 \quad F.\quad 2.718 \quad G.\quad 4.000 \quad H.\quad 3.142 \quad I.\quad 1.000 \quad J.\quad 2.301 \\
+
+Which question is more difficult? Enter 0 if unable to judge, otherwise enter 1 or 2:\\
+\end{promptbox}
+
+\clearpage
+
+\newpage
+
+
+% Bibliography
+\bibliographystyle{iclr2026_conference}
+\bibliography{iclr2026_conference}
+
+\end{document}

@@ -1,0 +1,8 @@
+q1_id,q2_id,human,len1,len2,abs_diff,shorter,shorter_is_human_harder,ratio_ok,abs_ok,dataset1,dataset2
+17,6931,1,20,52,32,1,True,True,True,MATH,GSM8K
+6073,24842,2,56,24,32,2,True,True,True,GSM8K,MMLU_Pro
+6115,3768,2,45,13,32,2,True,True,True,GSM8K,MATH
+32296,34691,2,89,32,57,2,True,True,True,BBH,BBH
+34550,30192,1,50,156,106,1,True,True,True,BBH,BBH
+33346,33254,2,125,17,108,2,True,True,True,BBH,BBH
+30505,33590,2,53,23,30,2,True,True,True,BBH,BBH

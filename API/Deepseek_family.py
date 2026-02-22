@@ -6,7 +6,7 @@ class DeepSeekAPI(ModelAPI):
         super().__init__(model_name, dataset)
         self.dataset = dataset
         self.endpoint = "https://api.deepseek.com"
-        self.api_key = "sk-2400cfd3dc35441eae33124c7d89d511"
+        self.api_key = "sk-1d288ec1dc93400092bc3aef9d51e26b"
 
     def client(self):
         return OpenAI(api_key=self.api_key, base_url="https://api.deepseek.com")
@@ -22,7 +22,7 @@ class DeepSeekAPI(ModelAPI):
             response = client.chat.completions.create(
                 model=self.model_name,
                 messages=messages,
-                max_tokens=512,
+                max_tokens=1024,
                 temperature=0,
             )
             logging.info(f"Costing time: {time.time() - start}")
@@ -40,17 +40,17 @@ class DeepSeekAPI(ModelAPI):
 if __name__ == '__main__':
     logging.info('Main program started.')
     dataset = Hellaswag_Dataset()
-    deepseek_coder = DeepSeekAPI(model_name="deepseek-coder", dataset=dataset)
+    #deepseek_coder = DeepSeekAPI(model_name="deepseek-coder-v3", dataset=dataset)
     deepseek_chat = DeepSeekAPI(model_name="deepseek-chat", dataset=dataset)
-
+    deepseek_chat.get_single_inference("What is the capital of France?")
     # Create and start processes
-    p1 = multiprocessing.Process(target=deepseek_coder.batch_inference, args=())
-    p2 = multiprocessing.Process(target=deepseek_chat.batch_inference, args=())
-    p1.start()
-    p2.start()
+    #p1 = multiprocessing.Process(target=deepseek_coder.batch_inference, args=())
+    #p2 = multiprocessing.Process(target=deepseek_chat.batch_inference, args=())
+    #p1.start()
+    #p2.start()
 
     # Wait for the processes to finish
-    p1.join()
-    p2.join()
+    #p1.join()
+    #p2.join()
 
     logging.info('Main program completed.')

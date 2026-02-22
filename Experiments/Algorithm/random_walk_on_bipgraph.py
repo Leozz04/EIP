@@ -131,7 +131,7 @@ def compute_stationary_distributions(A, pi_model_init=None, max_iter=1000, tol=1
     return pi_model, pi_question
 
 def import_metabench():
-    file_path = "/Users/Leo/Documents/GitHub/Benchmarks/repo/stat/ML iteration/MAIN_0909_MMLU-Pro_BBH.json"
+    file_path = "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/MAIN_0121.json"
     df = pd.read_json(file_path, lines=True)
 
     # 提取模型的名称（假设模型名称是从第六列开始）
@@ -144,9 +144,7 @@ def import_metabench():
     df[model_columns] = df[model_columns].fillna(0)
 
     # 指定要剔除的模型名称
-    models_to_exclude = ['Llama-3-70B-Instruct', 'Llama-3.1-8B-Instruct', 'Mistral-Nemo-Instruct-2407',
-                         'Phi-3-small-128k-instruct', 'Phi-3.5-mini-instruct', 'Qwen2-72B-Instruct',
-                         'Qwen2-Math-72B-Instruct']  # 在此处填写要剔除的模型名称
+    models_to_exclude = []  # 在此处填写要剔除的模型名称
 
     # 从模型列表中移除这些模型
     filtered_model_columns = [model for model in model_columns if model not in models_to_exclude]
@@ -183,8 +181,11 @@ def plot_question_score_distribution(pi_question):
     plt.grid(True)
     plt.show()
 def plot_model_rank_by_performance(sorted_model):
-    plt.figure(figsize=(12, 8))
+    plt.figure(figsize=(22, 7))
     model_ids = list(sorted_model.keys())
+    model_ids = [model_id.split("MetaBench_")[-1] for model_id in model_ids]
+
+
     performances = list(sorted_model.values())
     plt.barh(model_ids, performances, color='skyblue')
     plt.xlabel('Performance')
@@ -192,6 +193,7 @@ def plot_model_rank_by_performance(sorted_model):
     plt.title('Model Rank by Performance')
     plt.gca().invert_yaxis()  # Highest performance at the top
     plt.grid(True)
+    plt.savefig('model_rank_by_performance.png')
     plt.show()
 
 def plot_question_score_distribution_semi_log(pi_question):
@@ -222,7 +224,7 @@ def plot_question_score_distribution_log_from_dict(sorted_question):
     log_scores = np.log(bin_centers)
 
     # Plotting
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(11, 6))
     plt.plot(log_scores, log_counts, marker='o', linestyle='-')  # Using line plot with markers
     plt.title('Log-Log Distribution of Sorted Question Scores')
     plt.xlabel('Log of Score')

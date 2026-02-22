@@ -1,0 +1,122 @@
+[
+  {
+    "model_id": "Deepseek_Chat_V3",
+    "weighted_accuracy": "0.763417"
+  },
+  {
+    "model_id": "gemini_1.5_pro_002",
+    "weighted_accuracy": "0.748239"
+  },
+  {
+    "model_id": "gpt4o",
+    "weighted_accuracy": "0.730192"
+  },
+  {
+    "model_id": "gemini_1.5_flash_002",
+    "weighted_accuracy": "0.704089"
+  },
+  {
+    "model_id": "gpt4o_mini",
+    "weighted_accuracy": "0.700406"
+  },
+  {
+    "model_id": "gemma-2-27b",
+    "weighted_accuracy": "0.548074"
+  },
+  {
+    "model_id": "Yi-1.5-34B",
+    "weighted_accuracy": "0.506449"
+  },
+  {
+    "model_id": "Qwen2-7B",
+    "weighted_accuracy": "0.485494"
+  },
+  {
+    "model_id": "DeepSeek-Coder-V2-Lite-Instruct",
+    "weighted_accuracy": "0.483963"
+  },
+  {
+    "model_id": "Qwen2.5-7B-Instruct",
+    "weighted_accuracy": "0.482128"
+  },
+  {
+    "model_id": "Qwen2.5-3B-Instruct",
+    "weighted_accuracy": "0.419550"
+  },
+  {
+    "model_id": "gemma-2-9b",
+    "weighted_accuracy": "0.407598"
+  },
+  {
+    "model_id": "Llama-3.1-8B",
+    "weighted_accuracy": "0.404957"
+  },
+  {
+    "model_id": "Phi-3-medium-128k",
+    "weighted_accuracy": "0.403375"
+  },
+  {
+    "model_id": "Phi-3.5-Mini",
+    "weighted_accuracy": "0.394414"
+  },
+  {
+    "model_id": "Qwen2-Math-7B",
+    "weighted_accuracy": "0.384839"
+  },
+  {
+    "model_id": "Qwen2-Math-1.5B",
+    "weighted_accuracy": "0.365931"
+  },
+  {
+    "model_id": "Qwen2.5-1.5B-Instruct",
+    "weighted_accuracy": "0.343474"
+  },
+  {
+    "model_id": "Yi-1.5-9B",
+    "weighted_accuracy": "0.336324"
+  },
+  {
+    "model_id": "DeepSeek-V2-Lite-Chat",
+    "weighted_accuracy": "0.290723"
+  },
+  {
+    "model_id": "Mistral-7B-Instruct-v0.3",
+    "weighted_accuracy": "0.283869"
+  },
+  {
+    "model_id": "Qwen2.5-Math-1.5B-Instruct",
+    "weighted_accuracy": "0.283495"
+  },
+  {
+    "model_id": "Yi-1.5-6B",
+    "weighted_accuracy": "0.253320"
+  },
+  {
+    "model_id": "Phi-3-small-128k",
+    "weighted_accuracy": "0.251100"
+  },
+  {
+    "model_id": "gemma-2-2b",
+    "weighted_accuracy": "0.236660"
+  },
+  {
+    "model_id": "Llama-3.2-3B-Instruct",
+    "weighted_accuracy": "0.223611"
+  },
+  {
+    "model_id": "Qwen2.5-0.5B-Instruct",
+    "weighted_accuracy": "0.192607"
+  },
+  {
+    "model_id": "Qwen2-1.5B",
+    "weighted_accuracy": "0.183900"
+  },
+  {
+    "model_id": "Qwen2-0.5B",
+    "weighted_accuracy": "0.127685"
+  },
+  {
+    "model_id": "Llama-3.2-1B-Instruct",
+    "weighted_accuracy": "0.117635"
+  }
+]

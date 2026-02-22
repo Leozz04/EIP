@@ -89,7 +89,6 @@ def plot_score_distribution_with_kde(file_path):
 
     # Plot KDE for each benchmark with normalization
     benchmarks = data['benchmark'].unique()
-    benchmarks = [b for b in data['benchmark'].unique() if b != 'GSM8K']
     benchmark_colors = sns.color_palette('tab10', len(benchmarks))
 
     for i, benchmark in enumerate(benchmarks):

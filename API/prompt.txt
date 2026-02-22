@@ -1,108 +1,198 @@
-{\rtf1\ansi\ansicpg936\cocoartf2820
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;\f1\fnil\fcharset0 Menlo-Regular;}
-{\colortbl;\red255\green255\blue255;\red89\green158\blue96;\red23\green23\blue26;\red195\green123\blue90;
-}
-{\*\expandedcolortbl;;\csgenericrgb\c34902\c61961\c37647;\csgenericrgb\c9020\c9020\c10196;\csgenericrgb\c76471\c48235\c35294;
-}
-\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
+\subsection{Difficulty Score}
+We formulate the difficulty score \( \pi_q \) for question and the competency score \( \pi_m \) for model from the stationary distribution of a coupled random walk process. This formulation is grounded in the intuition that question difficulty does not exist in isolation but rather emerges from \textbf{contradictory patterns} of models' failures and successes in answering the questions. \\
 
-\f0\fs26 \cf2 \cb3 """\
-\
-\cf4 \\t\cf2 extbf\{Markov Chain\}. The adjacency matrices \\(A\\) and \\(\\hat\{A\}\\) encode directional interactions, yet lack inherent normalization for probabilistic interpretation.\cf4 \\\\\cf2 \
-We bridge this gap by constructing a two-phase Markov process that formalizes the bidirectional weight propagation through stochastic transitions. This formulation emerges naturally from two observations: 1) The \cf4 \\t\cf2 extbf\{discrete-time transitions\} mirror the alternating evaluation paradigm where model competencies and question difficulties mutually inform each other through successive refinement and 2) The \cf4 \\t\cf2 extbf\{stationary distribution\} provides mathematical guarantees for reconciling circular dependencies in the feedback loop.\cf4 \\\\\cf2 \
-Concretely, each edge in \\(\\mathcal\{G\}\\) (either \\(q_i \cf4 \\t\cf2 o m_j\\) or \\(m_j \cf4 \\t\cf2 o q_i\\)) becomes a directed link for probability flow, encoding the notion that \\emph\{difficulty\} should propagate from strong models\'92 failures, while \\emph\{competency\} propagates from hard questions\'92 successes. By iteratively applying these transitions, the chain eventually reaches a stationary distribution of who-failed-what and who-solved-what. \cf4 \\\\\cf2 \
-Two stochastic matrices were constructed to reflect the edge transitions: 1) \cf4 \\t\cf2 extbf\{Competency Transition\}. Define:\
-$P_\{Q \cf4 \\t\cf2 o M\} \\;\\in\\;\\mathbb\{R\}^\{Q\cf4 \\t\cf2 imes M\}$ to be a row-stochastic matrix. It is expressed as\
-\cf4 \\b\cf2 egin\{align\}\
-       P_\{Q \cf4 \\t\cf2 o M\} = \cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})^\{-1\}A\
-\\end\{align\}\
- Where the \\(q\\)-th diagonal element of \\(\cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})\\) is equal to \\(S(q)\\).\
-Thus, given we are at question $q$, we jump to model $m$ with probability proportional to whether $m$ solved $q$ correctly. 2) \cf4 \\t\cf2 extbf\{Failure Transition\}. We form another row-stochastic matrix $P_\{M \cf4 \\t\cf2 o Q\}\\in\\mathbb\{R\}^\{M \cf4 \\t\cf2 imes Q\}$, where:\
-\cf4 \\b\cf2 egin\{align\}\
-    P_\{M \cf4 \\t\cf2 o Q\} = \cf4 \\t\cf2 ext\{diag\}(\\hat\{A\}\\mathbf\{1\}_\{Q\})^\{-1\}\\hat\{A\}\
-\\end\{align\}\
-Where the \\(m\\)-th diagonal element of \\(\cf4 \\t\cf2 ext\{diag\}(\\hat\{A\}\\mathbf\{1\}_\{Q\})\\) is equal to \\(F(m)\\). From a model~$m$, the chain transitions to question~$q$ with probability proportional to $m$'s failure on $q$.\
-\
-\cf4 \\n\cf2 oindent\
-\cf4 \\t\cf2 extbf\{Bipartite Random Walk.\}\\quad\
-By combining these two transitions, we obtain an \\emph\{alternating\} walk:\
-\\[\
-q \\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{success\}\} m\
-\\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{failure\}\} q'\
-\\;\cf4 \\xri\cf2 ghtarrow\{\cf4 \\t\cf2 ext\{success\}\} m' \\;\\cdots\
-\\]\
-\
-\
-Hence a single iteration of going from $\\mathcal\{Q\}$ back to $\\mathcal\{Q\}$ effectively applies the composite matrix\
-\\(\
-  P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \cf4 \\t\cf2 imes P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op\
-\\)\
-to question-level distributions (or, symmetrically, from $\\mathcal\{M\}$ back to $\\mathcal\{M\}$).\
-We therefore expect a unique \\emph\{stationary distribution\} $(\\pi_Q,\\pi_M)$ that balances these transitions. However, a straightforward two-step Markov chain on a bipartite graph may suffer from 2-cycle periodicity, preventing convergence to a unique stationary distribution.\
-\
-Let \\( \\pi_M \\in \\mathbb\{R\}^\{M\} \\) and \\( \\pi_Q \\in \\mathbb\{R\}^\{Q\} \\) denote the competency and difficulty score vectors, respectively. These vectors emerge as the stationary distribution of the bipartite random walk, satisfying the coupled equations:\
-\cf4 \\b\cf2 egin\{align\}\
-    \\pi_M = P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q, \\quad \\pi_Q = P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M\
-\\end\{align\}\
-Substituting yields the eigenvalue problems:\
-\cf4 \\b\cf2 egin\{align\}\
-    \\pi_M &= (P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op) \\pi_M \\label\{eq:eigen_m\} \cf4 \\\\\
-    \cf2 \\pi_Q &= (P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op) \\pi_Q \\label\{eq:eigen_q\}\
-\\end\{align\}\
-Thus, \\( \\pi_M \\) and \\( \\pi_Q \\) correspond to the dominant eigenvectors of the compound matrices \\( P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\) and \\( P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\), respectively.\
-\
-\cf4 \\t\cf2 extbf\{Iterative Computation\}. We compute the stationary distribution via power iteration:\
-\cf4 \\b\cf2 egin\{align\}\
-    \\pi_Q^\{(t+1)\} &= \cf4 \\a\cf2 lpha P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M^\{(t)\} + (1-\cf4 \\a\cf2 lpha)\cf4 \\f\cf2 rac\{\\mathbf\{1\}_Q\}\{Q\} \\label\{eq:iter_q\} \cf4 \\\\\
-    \cf2 \\pi_M^\{(t+1)\} &= \cf4 \\a\cf2 lpha P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q^\{(t+1)\} + (1-\cf4 \\a\cf2 lpha)\cf4 \\f\cf2 rac\{\\mathbf\{1\}_M\}\{M\} \\label\{eq:iter_m\}\
-\\end\{align\}\
-where \\( \cf4 \\a\cf2 lpha \\in (0,1) \\) is a damping factor introducing uniform teleportation to all nodes. This addresses two challenges: 1) \cf4 \\t\cf2 extbf\{Periodicity\}: The bipartite structure induces 2-periodicity (\\( \\mathcal\{Q\} \cf4 \\t\cf2 o \\mathcal\{M\} \cf4 \\t\cf2 o \\mathcal\{Q\} \cf4 \\t\cf2 o \\cdots \\)), preventing convergence in vanilla power iteration. Teleportation breaks periodicity by allowing transitions between node types within a single step. 2) \cf4 \\t\cf2 extbf\{Connectivity\}: Damping ensures the chain becomes irreducible and aperiodic, guaranteeing a unique stationary distribution per the Perron-Frobenius theorem \\citep\{seneta2006non\}.\
-\
-\cf4 \\t\cf2 extbf\{Convergence\}. Let \\( \\Delta^\{(t)\} = \\|\\pi_Q^\{(t)\} - \\pi_Q^\{(t-1)\}\\|_1 + \\|\\pi_M^\{(t)\} - \\pi_M^\{(t-1)\}\\|_1 \\) measure the change between iterations. The algorithm terminates when \\( \\Delta^\{(t)\} < \\epsilon \\) for predefined tolerance \\( \\epsilon \\). For irreducible chains, convergence occurs at a geometric rate \\( O(\cf4 \\a\cf2 lpha^t) \\), typically requiring \\( \\log \cf4 \\f\cf2 rac\{1\}\{\\epsilon\} \\) iterations. An important consideration is the convergence speed in large-scale settings. In our experiments with 30 models and over 35,000 questions, we find that about 9 iterations of the bipartite propagation process are sufficient to reach a stable distribution of difficulty and competency scores. Each iteration primarily involves matrix-vector multiplications on \\(A\\) and \\(\\hat\{A\}\\), making the approach computationally feasible even with tens of thousands of questions.\
-\
-\cf4 \\t\cf2 extbf\{Interpretation\}. The stationary distribution encodes two key properties:\
-1) \cf4 \\t\cf2 extbf\{Difficulty Scores (\\( \\pi_Q \\))\}: Higher values indicate questions that disproportionately challenge competent models (those with high \\( \\pi_M \\)).\
-2) \cf4 \\t\cf2 extbf\{Competency Scores (\\( \\pi_M \\))\}: Higher values reflect models that consistently solve difficult questions (those with high \\( \\pi_Q \\)).\
-\
-This forms a closed-loop calibration where difficulty and competency scores mutually reinforce each other through the interaction graph's spectral structure.\
-\cf4 \\b\cf2 egin\{algorithm\}[t]\
-\\caption\{RankLLM Score Computation\}\
-\\label\{alg:RankLLM\}\
-\cf4 \\b\cf2 egin\{algorithmic\}[1]\
-\\Require Correct-response matrix \\( A \\in \\\{0,1\\\}^\{M \cf4 \\t\cf2 imes Q\} \\), damping \\( \cf4 \\a\cf2 lpha \\), tolerance \\( \\epsilon \\)\
-\\Ensure Difficulty scores \\( \\pi_Q \\), competency scores \\( \\pi_M \\)\
-\\State Initialize \\( \\pi_Q^\{(0)\} \\gets \\mathbf\{1\}_Q/Q \\), \\( \\pi_M^\{(0)\} \\gets \\mathbf\{1\}_M/M \\)\
-\\State Precompute \\( P_\{Q \cf4 \\t\cf2 o M\} \\gets \cf4 \\t\cf2 ext\{diag\}(A\\mathbf\{1\}_\{M\})^\{-1\}A \\), \\( P_\{M \cf4 \\t\cf2 o Q\} \\gets \cf4 \\t\cf2 ext\{diag\}((\\mathbf\{1\} - A)^\cf4 \\t\cf2 op\\mathbf\{1\}_\{Q\})^\{-1\}(\\mathbf\{1\} - A)^\cf4 \\t\cf2 op \\)\
-\\For\{\\( t = 1, 2, \\ldots \\)\}\
-    \\State \\( \\pi_Q^\{(t)\} \\gets \cf4 \\a\cf2 lpha P_\{M \cf4 \\t\cf2 o Q\}^\cf4 \\t\cf2 op \\pi_M^\{(t-1)\} + (1-\cf4 \\a\cf2 lpha)\\mathbf\{1\}_Q/Q \\)\
-    \\State \\( \\pi_M^\{(t)\} \\gets \cf4 \\a\cf2 lpha P_\{Q \cf4 \\t\cf2 o M\}^\cf4 \\t\cf2 op \\pi_Q^\{(t)\} + (1-\cf4 \\a\cf2 lpha)\\mathbf\{1\}_M/M \\)\
-    \\If\{\\( \\|\\pi_Q^\{(t)\} - \\pi_Q^\{(t-1)\}\\|_1 + \\|\\pi_M^\{(t)\} - \\pi_M^\{(t-1)\}\\|_1 < \\epsilon \\)\}\
-        \\State \cf4 \\t\cf2 extbf\{break\}\
-    \\EndIf\
-\\EndFor\
-\\State \\Return \\( \\pi_Q \\gets \\pi_Q^\{(t)\} \\), \\( \\pi_M \\gets \\pi_M^\{(t)\} \\)\
-\\end\{algorithmic\}\
-\\end\{algorithm\}\
-\
-\cf4 \\t\cf2 extbf\{Implementation\}. Algorithm~\cf4 \\r\cf2 ef\{alg:RankLLM\} outlines the complete procedure. The precomputation of \\( P_\{Q \cf4 \\t\cf2 o M\} \\) and \\( P_\{M \cf4 \\t\cf2 o Q\} \\) ensures each iteration runs in \\( O(|\\mathcal\{E\}|) \\) time, where \\( |\\mathcal\{E\}| \\) is the number of edges in the bipartite graph. This linear complexity enables scaling to massive benchmarks with millions of questions.\
+\textbf{Mutual Dependency}. Consider two observations: 1) A question answered incorrectly by strong models (high competency weights) should be deemed difficult. 2) A model frequently fails to answer a question likely reflects its trivial competency.
+This suggests that each model's weight should propagates to questions it fails, while each question's weight propagates to models that solve it.
+Formally, this is obtained through alternating projections between model competency and question difficulty on a bipartite graph. \\
+% \begin{table}[h]
+% \centering
+% \small
+% \caption{Structural Correspondence}
+% \label{tab:pagerank-RankLLM}
+% \begin{tabular}{p{2cm}p{2cm}p{3cm}}
+% \toprule[1pt]
+% \textbf{Component} & \textbf{PageRank} & \textbf{RankLLM} \\
+% \midrule
+% Nodes & Webpages & LLMs + Questions  \\
+% Edges & Hyperlinks & Fail/Success relation \\
+% Weight Propagation & Link authority & Competency/Difficulty signals \\
+% \bottomrule[1pt]
+% \vspace{-12pt}
+% \end{tabular}
+% \end{table}
 
-\f1 \uc0\u24863 \u35273 \u20320 \u20204 \u20063 \u27809 \u35762 \u28165 \u26970 \u12290 \u21478 \u22806 \u21487 \u33021 \u24471 
-\f0 proof
-\f1 \uc0\u36825 \u20010 
-\f0 distribution
-\f1 \uc0\u26159 
-\f0 stationary
-\f1 \uc0\u12290 \u20889 \u25104 
-\f0 theorem+sketch of proof
-\f1 \uc0\u30340 \u26684 \u24335 \u65292 \u20855 \u20307 
-\f0 proof
-\f1 \uc0\u25918 
-\f0 appendix
-\f1 \uc0\u12290 
-\f0 \
-\
-\
-\
-"""\
-}
+\textbf{Bipartite Graph Formulation.} We formalize the interaction patterns between Large Language Models (LLMs) and questions using a directed bipartite graph. Let \( \mathcal{V} = \mathcal{M} \cup \mathcal{Q} \) represent the vertex set, partitioned into the set of LLMs \( \mathcal{M} = \{m_1,\dots,m_{M}\} \) and the set of questions \( \mathcal{Q} = \{q_1,\dots,q_{Q}\} \). The edge set \( \mathcal{E} = \mathcal{E}_{\text{Fail}} \cup \mathcal{E}_{\text{Comp}} \) captures two distinct semantic relationships: 1) \textbf{Competency Edges} (\( \mathcal{E}_{\text{Comp}} \)): The subset \( \mathcal{E}_{\text{Comp}} \subseteq \mathcal{Q} \times \mathcal{M} \) represents directed edges of the form \( (q \to m) \). Such an edge signifies that question \( q \) was answered correctly by model \( m \), thereby indicating the \textbf{competency} of model \( m \) on the subject matter of \( q \). 2) \textbf{Difficulty Edges} (\( \mathcal{E}_{\text{Fail}} \)): Conversely, the subset \( \mathcal{E}_{\text{Fail}} \subseteq \mathcal{M} \times \mathcal{Q} \) denotes directed edges of the form \( (m \to q) \). An edge of this type indicates that model \( m \) failed to answer question \( q \) correctly. This relationship signifies the \textbf{difficulty} of question \( q \) relative to the capabilities of model \( m \).
+
+The complete directed bipartite graph representing these interactions is thus defined as \( \mathcal{G} = (\mathcal{M} \cup \mathcal{Q}, \mathcal{E}_{\text{Comp}} \cup \mathcal{E}_{\text{Fail}}) \).\\
+
+%\textbf{Propagation}. To realize the bidirectional propogation between model and question, we construct two information flows. First, when model \( m_j \) solves question \( q_i \), \( q_i \)'s difficulty weight flows to \( m_j \) proportionally to \( q_i \)'s total solvers:
+%\begin{align}
+  %  \pi_m^{(j)} \propto \sum_{q_i \in \text{Correct}(m_j)} \frac{\pi_q^{(i)}}%{d_{\text{in}}(q_i)}
+%\end{align}
+%Where to prevent questions with many solvers from disproportionately inflating model competencies, the transferred weight is divided by \( d_{\text{in}}(q_i) = |\{m \in M : (q_i \to m_j) \in \mathcal{E}_{\text{Comp}}\}| \), the set of models that solved \( q_i \).\\
+%Conversely, when question \( q_i \) stumped model \( m_j \), \( m_j \)'s competency weight \( \pi_m^{(j)} \) flows to \( q_i \) proportionally to \( m_j \)'s total failures: 
+%\begin{align}
+  %  \pi_q^{(i)} \propto \sum_{m_j \in \text{Fail}(q_i)} \frac{\pi_m^{(j)}}{d_{\text{out}}%(m_j)}
+%\end{align}
+%Where the contribution is normalized by \( d_{\text{out}}(m_j) = |\{q \in Q : (m_j \to q_i) \in \mathcal{E}_{\text{Fail}}\}| \), the set of all questions model \(m_j\) has previously failed.
+\\ \textbf{Propagation}. To realize the bidirectional propogation between model and question, we construct two information flows. First, when model \( m \) solves question \( q \), \( q \)'s difficulty weight flows to \( m \) proportionally to \( q \)'s total solvers:
+\begin{align}
+    \pi_m \propto \sum_{q \in \text{Correct}(m)} \frac{\pi_q}{S(q)}
+\end{align}
+Where to prevent questions with many solvers from disproportionately inflating model competencies, the transferred weight is divided by \( S(q) \), the number of models that solved \( q \).
+Conversely, when question \( q \) stumped model \( m \), \( m \)'s competency weight \( \pi_m \) flows to \( q \) proportionally to \( m \)'s total failures:
+\begin{align}
+    \pi_q \propto \sum_{m \in \text{Fail}(q)} \frac{\pi_m}{F(m)}
+\end{align}
+Where the contribution is normalized by \( F(m) \), the number of questions model \(m\) has previously failed.
+\subsubsection{Propagate through linear matrix}
+\label{sec:rw-bipartite}
+Having established the bipartite graph framework, we can operate the propagation mechanics to model competency-difficulty interactions. The high-dimensional interaction relation between models and questions naturally demands matrix representations for computational tractability, thus we transition to matrix representations that enable efficient computation while preserving the graph's semantic relationships. 
+
+
+
+\textbf{Adjacency matrix}. Let \(M\) and \(Q\) denote the number of models and questions respectively, where typically \(M \ll Q\) in practice. Prior to matrix construction, we exclude degenerate questions with universal success (\(\sum_{j=1}^{M} A_{ij} = 0\)) or universal failure (\(\sum_{j=1}^{M} A_{ij} = M\)), ensuring \(0 < \sum_{j=1}^{M} A_{ij} < M\) holds for all retained questions. This pre-process guarantees graph connectivity and avoids trivial solutions. In practice, however, such extreme cases are very rare. For instance, in experiment of over 35,000 questions and 30 models, only around 2\% of the questions are either universally solved or universally failed, while none of the models exhibit perfect 100\% accuracy or 0\% accuracy. Consequently, these degenerate cases have negligible impact on the overall evaluation and are typically dropped to maintain a well-connected bipartite graph.\\
+We formally encode the relation between model and question through two complementary binary matrices defined over the filtered question set. Let $A \in \{0,1\}^{Q \times M}$ be the Correct-Response Matrix where each entry \( A_{ij} \) is a binary indicator encoding failure relationships:
+\begin{align}
+    A_{ij} = \mathbb{I}[(q_i \to m_j) \in \mathcal{E}_{\text{Comp}}]
+\end{align}
+
+Here, \(A_{ij}=1\) iff question $q_i$ was answered correctly by model $m_j$.\\
+Then, let the transposed complement of $A$, \(\hat{A} \in \{0,1\}^{M \times Q}\), expressed as $\hat{A} = (\mathbf{1} - A)^\top$, be the Correct-Response matrix where each entry \( \hat{A}_{ji} \) inversely maps correct answers:
+
+\begin{align}
+    \quad \hat{A}_{ji} = \mathbb{I}[(m_j \to q_i) \in \mathcal{E}_{\text{Fail}}]
+\end{align}
+
+Here, $\mathbf{1}$ denotes an all-ones matrix of dimensions \( Q \times M \). These matrices explicitly map the bipartite graph's edges to linear operators.
+
+\textbf{Markov Chain}. The adjacency matrices \(A\) and \(\hat{A}\) encode directional interactions, yet lack inherent normalization for probabilistic interpretation.\\
+We bridge this gap by constructing a two-phase Markov process that formalizes the bidirectional weight propagation through stochastic transitions. This formulation emerges naturally from two observations: 1) The \textbf{discrete-time transitions} mirror the alternating evaluation paradigm where model competencies and question difficulties mutually inform each other through successive refinement and 2) The \textbf{stationary distribution} provides mathematical guarantees for reconciling circular dependencies in the feedback loop.\\
+Concretely, each edge in \(\mathcal{G}\) (either \(q_i \to m_j\) or \(m_j \to q_i\)) becomes a directed link for probability flow, encoding the notion that \emph{difficulty} should propagate from strong models’ failures, while \emph{competency} propagates from hard questions’ successes. By iteratively applying these transitions, the chain eventually reaches a stationary distribution of who-failed-what and who-solved-what. \\
+Two stochastic matrices were constructed to reflect the edge transitions: 1) \textbf{Competency Transition}. Define:
+$P_{Q \to M} \;\in\;\mathbb{R}^{Q\times M}$ to be a row-stochastic matrix. It is expressed as
+\begin{align}
+       P_{Q \to M} = \text{diag}(A\mathbf{1}_{M})^{-1}A
+\end{align}
+ Where the \(q\)-th diagonal element of \(\text{diag}(A\mathbf{1}_{M})\) is equal to \(S(q)\).
+Thus, given we are at question $q$, we jump to model $m$ with probability proportional to whether $m$ solved $q$ correctly. 2) \textbf{Failure Transition}. We form another row-stochastic matrix $P_{M \to Q}\in\mathbb{R}^{M \times Q}$, where:
+\begin{align}
+    P_{M \to Q} = \text{diag}(\hat{A}\mathbf{1}_{Q})^{-1}\hat{A}
+\end{align}
+Where the \(m\)-th diagonal element of \(\text{diag}(\hat{A}\mathbf{1}_{Q})\) is equal to \(F(m)\). From a model~$m$, the chain transitions to question~$q$ with probability proportional to $m$'s failure on $q$.
+
+\noindent
+\textbf{Bipartite Random Walk.}\quad
+By combining these two transitions, we obtain an \emph{alternating} walk:
+\[
+q \;\xrightarrow{\text{success}} m
+\;\xrightarrow{\text{failure}} q'
+\;\xrightarrow{\text{success}} m' \;\cdots
+\]
+
+
+Hence a single iteration of going from $\mathcal{Q}$ back to $\mathcal{Q}$ effectively applies the composite matrix
+\(
+  P_{Q \to M}^\top \times P_{M \to Q}^\top
+\)
+to question-level distributions (or, symmetrically, from $\mathcal{M}$ back to $\mathcal{M}$).
+We therefore expect a unique \emph{stationary distribution} $(\pi_Q,\pi_M)$ that balances these transitions. However, a straightforward two-step Markov chain on a bipartite graph may suffer from 2-cycle periodicity, preventing convergence to a unique stationary distribution.
+
+Let \( \pi_M \in \mathbb{R}^{M} \) and \( \pi_Q \in \mathbb{R}^{Q} \) denote the competency and difficulty score vectors, respectively. These vectors emerge as the stationary distribution of the bipartite random walk, satisfying the coupled equations:
+\begin{align}
+    \pi_M = P_{Q \to M}^\top \pi_Q, \quad \pi_Q = P_{M \to Q}^\top \pi_M
+\end{align}
+Substituting yields the eigenvalue problems:
+\begin{align}
+    \pi_M &= (P_{Q \to M}^\top P_{M \to Q}^\top) \pi_M \label{eq:eigen_m} \\
+    \pi_Q &= (P_{M \to Q}^\top P_{Q \to M}^\top) \pi_Q \label{eq:eigen_q}
+\end{align}
+Thus, \( \pi_M \) and \( \pi_Q \) correspond to the dominant eigenvectors of the compound matrices \( P_{Q \to M}^\top P_{M \to Q}^\top \) and \( P_{M \to Q}^\top P_{Q \to M}^\top \), respectively.
+
+\textbf{Iterative Computation}. We compute the stationary distribution via power iteration:
+\begin{align}
+    \pi_Q^{(t+1)} &= \alpha P_{M \to Q}^\top \pi_M^{(t)} + (1-\alpha)\frac{\mathbf{1}_Q}{Q} \label{eq:iter_q} \\
+    \pi_M^{(t+1)} &= \alpha P_{Q \to M}^\top \pi_Q^{(t+1)} + (1-\alpha)\frac{\mathbf{1}_M}{M} \label{eq:iter_m}
+\end{align}
+where \( \alpha \in (0,1) \) is a damping factor introducing uniform teleportation to all nodes. This addresses two challenges: 1) \textbf{Periodicity}: The bipartite structure induces 2-periodicity (\( \mathcal{Q} \to \mathcal{M} \to \mathcal{Q} \to \cdots \)), preventing convergence in vanilla power iteration. Teleportation breaks periodicity by allowing transitions between node types within a single step. 2) \textbf{Connectivity}: Damping ensures the chain becomes irreducible and aperiodic, guaranteeing a unique stationary distribution per the Perron-Frobenius theorem \citep{seneta2006non}.
+
+\textbf{Convergence}. Let \( \Delta^{(t)} = \|\pi_Q^{(t)} - \pi_Q^{(t-1)}\|_1 + \|\pi_M^{(t)} - \pi_M^{(t-1)}\|_1 \) measure the change between iterations. The algorithm terminates when \( \Delta^{(t)} < \epsilon \) for predefined tolerance \( \epsilon \). For irreducible chains, convergence occurs at a geometric rate \( O(\alpha^t) \), typically requiring \( \log \frac{1}{\epsilon} \) iterations. An important consideration is the convergence speed in large-scale settings. In our experiments with 30 models and over 35,000 questions, we find that about 9 iterations of the bipartite propagation process are sufficient to reach a stable distribution of difficulty and competency scores. Each iteration primarily involves matrix-vector multiplications on \(A\) and \(\hat{A}\), making the approach computationally feasible even with tens of thousands of questions.
+
+\textbf{Interpretation}. The stationary distribution encodes two key properties:
+1) \textbf{Difficulty Scores (\( \pi_Q \))}: Higher values indicate questions that disproportionately challenge competent models (those with high \( \pi_M \)).
+2) \textbf{Competency Scores (\( \pi_M \))}: Higher values reflect models that consistently solve difficult questions (those with high \( \pi_Q \)).
+
+This forms a closed-loop calibration where difficulty and competency scores mutually reinforce each other through the interaction graph's spectral structure.
+\begin{algorithm}[t]
+\caption{RankLLM Score Computation}
+\label{alg:RankLLM}
+\begin{algorithmic}[1]
+\Require Correct-response matrix \( A \in \{0,1\}^{M \times Q} \), damping \( \alpha \), tolerance \( \epsilon \)
+\Ensure Difficulty scores \( \pi_Q \), competency scores \( \pi_M \)
+\State Initialize \( \pi_Q^{(0)} \gets \mathbf{1}_Q/Q \), \( \pi_M^{(0)} \gets \mathbf{1}_M/M \)
+\State Precompute \( P_{Q \to M} \gets \text{diag}(A\mathbf{1}_{M})^{-1}A \), \( P_{M \to Q} \gets \text{diag}((\mathbf{1} - A)^\top\mathbf{1}_{Q})^{-1}(\mathbf{1} - A)^\top \)
+\For{\( t = 1, 2, \ldots \)}
+    \State \( \pi_Q^{(t)} \gets \alpha P_{M \to Q}^\top \pi_M^{(t-1)} + (1-\alpha)\mathbf{1}_Q/Q \)
+    \State \( \pi_M^{(t)} \gets \alpha P_{Q \to M}^\top \pi_Q^{(t)} + (1-\alpha)\mathbf{1}_M/M \)
+    \If{\( \|\pi_Q^{(t)} - \pi_Q^{(t-1)}\|_1 + \|\pi_M^{(t)} - \pi_M^{(t-1)}\|_1 < \epsilon \)}
+        \State \textbf{break}
+    \EndIf
+\EndFor
+\State \Return \( \pi_Q \gets \pi_Q^{(t)} \), \( \pi_M \gets \pi_M^{(t)} \)
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Implementation}. Algorithm~\ref{alg:RankLLM} outlines the complete procedure. The precomputation of \( P_{Q \to M} \) and \( P_{M \to Q} \) ensures each iteration runs in \( O(|\mathcal{E}|) \) time, where \( |\mathcal{E}| \) is the number of edges in the bipartite graph. This linear complexity enables scaling to massive benchmarks with millions of questions.
+这是我们的算法论文，感觉markov chain这部分没讲清楚，可能需要proof这个distribution是stationary。写成theorem+sketch of proof的格式，论文是提交给icml会议，因此需要保证严谨性和数学严格，请用英文latex格式输出。
+以下是我的proof:
+\subsection{Theoretical Justification of Stationary Distribution}
+
+This section provides a rigorous foundation for the existence and uniqueness of the stationary distribution ((\pi_Q, \pi_M)) used in the RankLLM algorithm. We formalize the bipartite random walk as a discrete-time Markov chain and demonstrate that the introduction of a damping factor ensures convergence to a unique stationary distribution, as guaranteed by the Perron-Frobenius theorem.
+
+Theorem 1 (Existence and Uniqueness of Stationary Distribution). Let (P_{Q \to M} \in \mathbb{R}^{Q \times M}) and (P_{M \to Q} \in \mathbb{R}^{M \times Q}) be the stochastic matrices defined in Equations (7) and (8), respectively. For any damping factor (\alpha \in (0,1)), the iterative process defined by Equations (11) and (12) converges to a unique stationary distribution ((\pi_Q, \pi_M)) satisfying:
+\begin{align}
+\pi_M &= \alpha P_{Q \to M}^\top \pi_Q + (1-\alpha)\frac{\mathbf{1}M}{M} \label{eq:thm_pi_m} \
+\pi_Q &= \alpha P{M \to Q}^\top \pi_M + (1-\alpha)\frac{\mathbf{1}_Q}{Q} \label{eq:thm_pi_q}
+\end{align}
+Furthermore, (\pi_Q) and (\pi_M) have strictly positive entries.
+
+Sketch of Proof:
+
+The proof relies on showing that the iterative process can be interpreted as a modified Markov chain with a unique stationary distribution guaranteed by the Perron-Frobenius theorem. We proceed in the following steps:
+
+Reformulation as a Single Markov Chain:
+Although the iterative process alternates between updating (\pi_Q) and (\pi_M), we can reformulate it as a single Markov chain on an augmented state space. Define the combined state vector (\pi^{(t)} = \begin{bmatrix} \pi_Q^{(t)} \ \pi_M^{(t)} \end{bmatrix} \in \mathbb{R}^{Q+M}). Then, Equations (11) and (12) can be rewritten in matrix form as:
+
+\begin{align}
+\pi^{(t+1)} = \alpha \mathcal{P}^\top \pi^{(t)} + (1-\alpha) \mathbf{v} \label{eq:combined_markov}
+\end{align}
+
+where (\mathcal{P} = \begin{bmatrix} 0 & P_{Q \to M} \ P_{M \to Q} & 0 \end{bmatrix} \in \mathbb{R}^{(Q+M) \times (Q+M)}) is a block matrix representing the transitions of the original bipartite random walk, and (\mathbf{v} = \begin{bmatrix} \frac{\mathbf{1}_Q}{Q} \ \frac{\mathbf{1}_M}{M} \end{bmatrix}) is the uniform distribution vector over the augmented state space.
+
+Interpretation as a Damped Markov Chain:
+Equation (13) defines a new Markov chain with transition matrix (T = \alpha \mathcal{P}^\top + (1-\alpha) \mathbf{v}\mathbf{1}{Q+M}^\top \in \mathbb{R}^{(Q+M) \times (Q+M)}). Here, (\mathbf{v}\mathbf{1}{Q+M}^\top) is a matrix where every column equals (\mathbf{v}). This chain can be interpreted as a "damped" version of the original bipartite random walk. In each step, with probability (\alpha), the chain follows the original transition matrix (\mathcal{P}^\top), and with probability (1-\alpha), it "teleports" to a state chosen uniformly at random from the augmented state space.
+
+Irreducibility and Aperiodicity:
+The introduction of the damping factor (\alpha) ensures that the transition matrix (T) is irreducible and aperiodic.
+
+Irreducibility: For any two states (i) and (j) in the augmented state space, there is a non-zero probability of reaching (j) from (i) in a finite number of steps. This is because the teleportation step allows transitioning to any state from any other state with probability (1-\alpha) in a single step.
+
+Aperiodicity: The teleportation step also ensures aperiodicity. Since the chain can jump to any state with a certain probability, it cannot get trapped in a periodic cycle. This breaks the inherent 2-periodicity of the original bipartite random walk.
+
+Application of Perron-Frobenius Theorem:
+Since (T) is irreducible, aperiodic, and stochastic (row sums are 1), the Perron-Frobenius theorem for Markov chains applies. This theorem guarantees that:
+
+(T) has a unique stationary distribution (\pi \in \mathbb{R}^{Q+M}) such that (\pi = T^\top \pi).
+
+The stationary distribution (\pi) is the principal eigenvector of (T^\top) corresponding to the eigenvalue 1.
+
+All entries of (\pi) are strictly positive.
+
+The iterative process (\pi^{(t+1)} = T^\top \pi^{(t)}) converges to (\pi) from any initial distribution (\pi^{(0)}).
+
+Decomposition of the Stationary Distribution:
+Since (\pi) is the stationary distribution of the combined Markov chain, it satisfies (\pi = T^\top \pi). Substituting the definition of (T) and partitioning (\pi = \begin{bmatrix} \pi_Q \ \pi_M \end{bmatrix}), we recover Equations (11) and (12), demonstrating that (\pi_Q) and (\pi_M) are indeed the difficulty and competency scores obtained from the iterative process. Furthermore, since (\pi) has strictly positive entries, both (\pi_Q) and (\pi_M) also have strictly positive entries.
+
+This completes the sketch of the proof.
+
+Remark: The convergence rate is determined by the second largest eigenvalue of (T), which is at most (\alpha), ensuring geometric convergence with a rate of (O(\alpha^t)). This guarantees fast convergence in practice, as observed in the experiments. The use of power iteration efficiently computes the principal eigenvector, which corresponds to the stationary distribution.

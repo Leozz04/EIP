@@ -40,8 +40,8 @@ class CoTBench(ABC):
         self.dataset_name = dataset_name
         self.base_path = os.path.join(Server().base_path, "Benchmark")
 
-        self.result_path = os.path.join(self.base_path, "results")
-        self.data_path = os.path.join(self.base_path, "dataset_filtered")
+        self.result_path = os.path.join(self.base_path, "Metabench","result")
+        self.data_path = os.path.join(self.base_path, "Metabench", "data")
         self.examples = {"test": [], "val": []}
 
         self.subject = ""
@@ -92,7 +92,7 @@ class CoTBench(ABC):
 
 
     def init_prompt(self,  CoT_option, subject, few_shot=0):
-        init_prompt = ""
+        init_prompt = f"You are a {subject} expert, and you are tasked with answering questions in {subject} with example to reference."
         end_prompt = """\nNow read the question carefully and answer according to the following guidelines:
 
 1. **Answer Formatting**:
@@ -121,7 +121,7 @@ class CoTBench(ABC):
         #Takes in the examples for given dataset, and the path to model output path, and returns the examples that have not been answered by the model
         new_test_examples = []
 
-        model_name = model_output_path.split('MetaBench_')[1].split('_res.json')[0]
+        model_name = model_output_path.split('MetaBench_')[1].split('.json')[0]
         if os.path.exists(model_output_path) and examples["test"]:
             logger.info(
                 f"Found existed results file for model-{model_name}, running through question check on {model_output_path}")
@@ -651,11 +651,10 @@ class GPQA(CoTBench):
 
 
     def is_equal(self, refer, pred):
-        predicted_letter = self.extract_answer(pred)
         correct_letter = 'A'  # Since the correct answer is always option 'A' in our prompt
-        if predicted_letter == correct_letter:
+        if pred == correct_letter:
             return True
-        elif predicted_letter == "1":
+        elif pred == "1":
             return True
         else:
             return False
@@ -759,7 +758,7 @@ class BBH(CoTBench):
             base_prompt += init_prompt
 
             if few_shot > 0:
-                cot_path = os.path.join(self.data_path,f"cot-prompts/{subject}.txt")
+                cot_path = os.path.join(self.data_path,f"cot-prompts-BBH/{subject}.txt")
                 with open(cot_path, "r", encoding="utf-8") as f:
                     for line in f.readlines():
                         base_prompt += line
@@ -794,7 +793,7 @@ class BBH(CoTBench):
 
 
 if __name__ == '__main__':
-    dataset = BBH()
+    dataset = GSM8K()
     kwargs = {
         "CoT_option": "CoT",
         "batch_size": 8,
@@ -804,12 +803,12 @@ if __name__ == '__main__':
         "addition": "few-shot",
         "current_prompt": None
     }
-    example = 500
+    #example = 500
     print(f"Data length {len(dataset.examples['test'])}")
-    print(f"{dataset.examples['test'][example].__dict__}")
+    #print(f"{dataset.examples['test'][example].__dict__}")
     data = dataset.examples["test"]
     counter = 0
-    for i in data:
+    for i in data[0:2]:
         print(dataset.generate_prompt(i, **kwargs))
         refer = i.answer
         print(refer)
@@ -819,4 +818,4 @@ if __name__ == '__main__':
         print(dataset.is_equal(refer, answer))
         counter += 1
         print(counter)
-    dataset.self_check(dataset.examples, "results/MetaBench_HellaSwag_res.json")
+    dataset.self_check(dataset.examples, "result/MetaBench_HellaSwag_res.json")

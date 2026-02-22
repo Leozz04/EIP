@@ -1,10 +1,9 @@
 
 import seaborn as sns
 import matplotlib.pyplot as plt
-from holoviews.plotting.bokeh.styles import font_size
 from scipy import stats
-from Experiments.Algorithm.util import model_info
-from Experiments.Algorithm.RankLLM import compute_stationary_distributions_bipartite
+from util import model_info
+from RankLLM import compute_stationary_distributions_bipartite
 import numpy as np
 import pandas as pd
 
@@ -178,12 +177,13 @@ def plot_difficulty_distribution(difficulty_df, groups):
     # 如果要全局修改字体（影响所有文本）
 
     plt.grid(True, alpha=0.3)
+    plt.show()
     # 检查最终字体是否生效
     print("当前x轴刻度字体大小:", ax.xaxis.get_ticklabels()[0].get_fontsize())  # 应输出18
     print("当前y轴标签字体大小:", ax.yaxis.label.get_size())  # 应输出20
-    plt.savefig('difficulty_distribution_by_group.pdf',dpi=300,  # 将DPI从默认100提高到300
+    """plt.savefig('difficulty_distribution_by_group.pdf',dpi=300,  # 将DPI从默认100提高到300
             bbox_inches='tight',  # 去除多余的白边
-            pad_inches=0.1)
+            pad_inches=0.1)"""
 def generate_analysis_tables(group_difficulty):
     """生成统计摘要表格"""
     # 初始化结果容器
@@ -310,7 +310,7 @@ def plot_group_comparisons(corr_df, stats_df):
 
 
 if __name__ == "__main__":
-    metabench_path = "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/MAIN_0125.json"
+    metabench_path = "MAIN_0125.json"
     df = pd.read_json(metabench_path, lines=True)
     # 初始设置（复用你的原始代码中的变量）
     metadata_cols = ["metabench_id", "original_benchmark", "original_id"]
@@ -371,7 +371,7 @@ if __name__ == "__main__":
     plot_group_comparisons(corr_df, stats_df)
     # 步骤2：保存所有组的难度数据
     all_difficulty = pd.concat(group_difficulty.values())
-    all_difficulty.to_csv('group_difficulty_comparison.csv', index=False)
+    #all_difficulty.to_csv('group_difficulty_comparison.csv', index=False)
 
     # 步骤3：可视化开源 vs 闭源
     print("\nVisualizing Open Source vs Closed Source Correlation")

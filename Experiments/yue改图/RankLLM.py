@@ -1,11 +1,8 @@
 import os.path
-from Experiments.Algorithm.util import import_metabench
 import pandas as pd
-
 import numpy as np
 from matplotlib import pyplot as plt
 
-from config.utils import write_jsonl
 
 
 def compute_stationary_distributions_bipartite(
@@ -216,13 +213,9 @@ def store_pi_json(data, model_name, output_dir):
 
 
 if __name__ == '__main__':
-    #data, model_name = import_metabench()
+    data, model_name = import_metabench()
 
 
-    data = np.array([[1, 0, 1, 0, 0],
-                  [0, 1, 0, 1, 1],
-                  [0, 0, 1, 0, 0], ])
-    model_name = ["model1", "model2", "model3", "model4", "model5"]
     all_correct_questions, all_incorrect_questions, filtered_data, correct_scores, incorrect_scores = filter_questions(
         data)
     pi_Q, pi_M = compute_stationary_distributions_bipartite(filtered_data)

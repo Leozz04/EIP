@@ -327,7 +327,7 @@ def analyze_results(results_df):
 
 if __name__ == '__main__':
 
-    metabench_path = "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/MAIN_0121.json"
+    metabench_path = "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/MAIN_0125.json"
     df = pd.read_json( metabench_path, lines=True)
     # Calculate and print the average accuracy of each model
     model_accuracies = df.iloc[:, 3:].mean()

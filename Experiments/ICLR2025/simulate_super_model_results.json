@@ -1,0 +1,235 @@
+{
+  "super_model": {
+    "tested_rates": [
+      0.99,
+      0.95,
+      0.9,
+      0.8
+    ]
+  },
+  "baseline": {
+    "questions": 35550,
+    "models": 30,
+    "question_stats": {
+      "mean": 41.20529295667843,
+      "std": 26.365020967783693,
+      "min": -20.0,
+      "max": 120.0
+    },
+    "model_weights": null
+  },
+  "by_rate": {
+    "99p": {
+      "super_model": {
+        "name": "SuperModel_99p",
+        "success_rate": 0.99,
+        "wrong_count": 355,
+        "placement": {
+          "weight": 100.0,
+          "rank": 1,
+          "total_models": 31
+        }
+      },
+      "question_correlation": {
+        "spearman_rho": 0.9774069243347625,
+        "spearman_p": 0.0,
+        "pearson_r": 0.3882935474464511,
+        "p_value": 0.0,
+        "r_squared": 0.15077187898854938,
+        "mean_abs_diff": 35.17399257724697,
+        "stats_before": {
+          "mean": 41.20529295667843,
+          "std": 26.365020967783693,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "stats_after": {
+          "mean": 7.100993977001367,
+          "std": 9.255798248744178,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "rank_change_summary": {
+          "mean_abs": 388.437805907173,
+          "std": 2181.464319839813,
+          "median_abs": 128.0,
+          "max_abs": 35071
+        }
+      },
+      "model_correlation": {
+        "spearman_rho": 0.9964404894327029,
+        "spearman_p": 1.2559793499276464e-31,
+        "pearson_r": 0.9966437910296823,
+        "pearson_p": 5.520022682086173e-32,
+        "rank_change_summary": {
+          "improved": 6,
+          "declined": 4,
+          "unchanged": 20,
+          "mean_abs": 0.4,
+          "std": 0.7302967433402214,
+          "median_abs": 0.0,
+          "max_abs": 2
+        }
+      }
+    },
+    "95p": {
+      "super_model": {
+        "name": "SuperModel_95p",
+        "success_rate": 0.95,
+        "wrong_count": 1777,
+        "placement": {
+          "weight": 100.0,
+          "rank": 1,
+          "total_models": 31
+        }
+      },
+      "question_correlation": {
+        "spearman_rho": 0.9012717701860535,
+        "spearman_p": 0.0,
+        "pearson_r": 0.7125103318955593,
+        "p_value": 0.0,
+        "r_squared": 0.5076709730579201,
+        "mean_abs_diff": 21.713686438954,
+        "stats_before": {
+          "mean": 41.20529295667843,
+          "std": 26.365020967783693,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "stats_after": {
+          "mean": 22.714208519794113,
+          "std": 16.582013681604128,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "rank_change_summary": {
+          "mean_abs": 1723.083094233474,
+          "std": 4560.221429198287,
+          "median_abs": 898.0,
+          "max_abs": 33767
+        }
+      },
+      "model_correlation": {
+        "spearman_rho": 0.9955506117908787,
+        "spearman_p": 2.8403636726650977e-30,
+        "pearson_r": 0.9974179490683701,
+        "pearson_p": 1.4112520327834137e-33,
+        "rank_change_summary": {
+          "improved": 6,
+          "declined": 5,
+          "unchanged": 19,
+          "mean_abs": 0.4666666666666667,
+          "std": 0.816496580927726,
+          "median_abs": 0.0,
+          "max_abs": 2
+        }
+      }
+    },
+    "90p": {
+      "super_model": {
+        "name": "SuperModel_90p",
+        "success_rate": 0.9,
+        "wrong_count": 3554,
+        "placement": {
+          "weight": 100.0,
+          "rank": 1,
+          "total_models": 31
+        }
+      },
+      "question_correlation": {
+        "spearman_rho": 0.8765411802409584,
+        "spearman_p": 0.0,
+        "pearson_r": 0.8388965772790011,
+        "p_value": 0.0,
+        "r_squared": 0.7037474673704232,
+        "mean_abs_diff": 14.367292172173302,
+        "stats_before": {
+          "mean": 41.20529295667843,
+          "std": 26.365020967783693,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "stats_after": {
+          "mean": 31.174916765086664,
+          "std": 19.496869184347684,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "rank_change_summary": {
+          "mean_abs": 2714.7225316455697,
+          "std": 5099.477266727227,
+          "median_abs": 1600.0,
+          "max_abs": 24696
+        }
+      },
+      "model_correlation": {
+        "spearman_rho": 0.9973303670745272,
+        "spearman_p": 2.2500283700610313e-33,
+        "pearson_r": 0.997780483084064,
+        "pearson_p": 1.7008731922737346e-34,
+        "rank_change_summary": {
+          "improved": 5,
+          "declined": 4,
+          "unchanged": 21,
+          "mean_abs": 0.3333333333333333,
+          "std": 0.6324555320336759,
+          "median_abs": 0.0,
+          "max_abs": 2
+        }
+      }
+    },
+    "80p": {
+      "super_model": {
+        "name": "SuperModel_80p",
+        "success_rate": 0.8,
+        "wrong_count": 7109,
+        "placement": {
+          "weight": 100.0,
+          "rank": 1,
+          "total_models": 31
+        }
+      },
+      "question_correlation": {
+        "spearman_rho": 0.9119391228462753,
+        "spearman_p": 0.0,
+        "pearson_r": 0.9320257000629882,
+        "p_value": 0.0,
+        "r_squared": 0.8686719055779033,
+        "mean_abs_diff": 8.146146390780247,
+        "stats_before": {
+          "mean": 41.20529295667843,
+          "std": 26.365020967783693,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "stats_after": {
+          "mean": 37.93048386427106,
+          "std": 21.948665426053378,
+          "min": -20.0,
+          "max": 120.0
+        },
+        "rank_change_summary": {
+          "mean_abs": 3020.043769338959,
+          "std": 4306.8357260125385,
+          "median_abs": 2161.0,
+          "max_abs": 14345
+        }
+      },
+      "model_correlation": {
+        "spearman_rho": 0.9973303670745272,
+        "spearman_p": 2.2500283700610313e-33,
+        "pearson_r": 0.9983342555979222,
+        "pearson_p": 3.069240131612184e-36,
+        "rank_change_summary": {
+          "improved": 5,
+          "declined": 4,
+          "unchanged": 21,
+          "mean_abs": 0.3333333333333333,
+          "std": 0.6324555320336759,
+          "median_abs": 0.0,
+          "max_abs": 2
+        }
+      }
+    }
+  }
+}

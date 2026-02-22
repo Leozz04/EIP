@@ -39,7 +39,10 @@ class EvaluationManager:
             option = f"{option}-CoT"
 
         result_path = os.path.join(result_dir, option)
-        model_output_path = os.path.join(result_path, f"MetaBench_{save_model_name}.json")
+        if  model_name == "gpt-4o":
+            model_output_path = os.path.join(result_path, f"MetaBench_gpt4o.json")
+        else:
+            model_output_path = os.path.join(result_path, f"MetaBench_{save_model_name}.json")
         logger.info(
             f"Running batch inference for {save_model_name} on {dataset_name}, args:{kwargs}\n Output path: {model_output_path}")
         if not os.path.exists(result_path):
@@ -89,7 +92,7 @@ class EvaluationManager:
                         if self.dataset.dataset_name == "OlympiadBench":
                             ground_truth = curr.answer[0]
                         elif self.dataset.dataset_name == "GPQA":
-                            ground_truth = "A"
+                            ground_truth ="A"
                         elif self.dataset.dataset_name == "HellaSwag":
                             ground_truth = curr.label
                         else:
@@ -128,8 +131,8 @@ class EvaluationManager:
         return accu, corr, wrong
 
     def create_model(self, model_name: str, **kwargs):
-        if model_name == "gpt4o-mini" or model_name == "gpt4o":
-            return OpenAI_API(model_name, **kwargs)
+        if model_name == "gpt4o-mini" or model_name == "gpt-4o":
+            return OpenAI_O1(model_name, **kwargs)
         elif model_name == "gemini-1.5-pro-latest":
             return GeminiAPI(model_name, **kwargs)
         elif model_name.startswith("deepseek"):
@@ -152,6 +155,8 @@ class EvaluationManager:
             return GPQA()
         elif dataset_name == "BBH":
             return BBH()
+        elif dataset_name == "MMLU_Pro":
+            return MMLU_Pro()
         else:
             raise ValueError(f"Unknown dataset name: {dataset_name}")
 
@@ -167,7 +172,7 @@ class EvaluationManager:
 
 if __name__ == '__main__':
     #datasets = ["GSM8K", "HotpotQA", "MATH", "Aqua_rat", "LegalBench", "OlympiadBench"]
-    math_datasets= ["MATH", "HellaSwag", "BBH"]
+    math_datasets= [ "MATH", "GPQA", "BBH", "MMLU_Pro","HellaSwag", "GSM8K"]
 
     kwargs = {
         "CoT_option": "CoT",
@@ -183,5 +188,6 @@ if __name__ == '__main__':
         "max_tokens": 1024
     }
     for dataset_name in math_datasets:
-        eval = EvaluationManager("deepseek-chat", dataset_name, model_settings=model_setting)
+        eval = EvaluationManager("gpt-4o", dataset_name, model_settings=model_setting)
         eval.run_batch_inference(**kwargs)
+
