@@ -1,4 +1,6 @@
 import os.path
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 from matplotlib import pyplot as plt
@@ -220,4 +222,4 @@ if __name__ == '__main__':
         data)
     pi_Q, pi_M = compute_stationary_distributions_bipartite(filtered_data)
 
-    store_pi_json(data, model_name, "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/Ranked_question")
+    store_pi_json(data, model_name, str(Path(__file__).resolve().parent))

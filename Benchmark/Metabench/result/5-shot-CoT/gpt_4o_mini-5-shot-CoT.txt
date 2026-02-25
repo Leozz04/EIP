@@ -1,8 +1,0 @@
-Average accuracy for dataset BBH-0.6864
-Average accuracy for dataset MMLU_Pro-0.6846
-Average accuracy for dataset MATH-0.6846
-Average accuracy for dataset GPQA-0.6846
-Average accuracy for dataset BBH-0.6846
-Average accuracy for dataset MMLU_Pro-0.6846
-Average accuracy for dataset HellaSwag-0.6848
-Average accuracy for dataset GSM8K-0.6934

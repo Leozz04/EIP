@@ -217,7 +217,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default="Experiments/Algorithm/MAIN_0125.json",
+        default=str(Path(__file__).resolve().parent / "MAIN_0125.json"),
         help="MetaBench dataset file.",
     )
     parser.add_argument(

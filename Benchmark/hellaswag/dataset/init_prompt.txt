@@ -1,3 +1,0 @@
-You are going to answer multiple choice questions about commonsense natural language inference. Finish your answer with "answer is (X)" where X is the correct answer. Only one choice is right. Output the process and answer ONLY ONCE
-The following 1 question are example question with example answer format attached for your reference, only the last question (With string "val") are for you to solve.
-

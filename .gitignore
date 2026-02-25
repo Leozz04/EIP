@@ -1,1 +1,74 @@
-\n# Large data files\nBenchmark/Metabench/result/5-shot-CoT/*.json\nExperiments/ICLR2025/MAIN_0125_with_copies.json\nvenv/
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+venv/
+*.egg-info/
+
+# === IDE / OS ===
+.idea/
+.DS_Store
+*.swp
+
+# === API code (contains hardcoded keys) ===
+API/OpenAI_family.py
+API/Gemini_family.py
+API/Deepseek_family.py
+API/Models.py
+API/钱多多.py
+API/自己使用.py
+API/repopackpy-output.txt
+
+# === Evaluation (contains API key) ===
+Evaluation/
+
+# === Config with system paths ===
+config/Servers.py
+
+# === Logs ===
+log/
+*.log
+firebase-debug.log
+
+# === Large benchmark results ===
+Benchmark/Metabench/result/
+Benchmark/hellaswag/
+Benchmark/MMLU_Pro/
+Benchmark/BBH/
+Benchmark/MATH/
+Benchmark/gsm8k/
+Benchmark/gpqa/
+Benchmark/Metabench/config/
+
+# === Experiments - non-paper directories ===
+Experiments/Algorithm/
+Experiments/Images/
+Experiments/.DS_Store
+Experiments/iclr2026_conference.tex
+Experiments/yue改图 2.zip
+
+# === Large/regenerable data in ICLR2025 ===
+Experiments/ICLR2025/MAIN_0125_with_copies.json
+Experiments/ICLR2025/irt_scores.json
+Experiments/ICLR2025/contribution_ratio_analysis.json
+
+# === Duplicate/generated data in yue改图 ===
+Experiments/yue改图/MAIN_0125.json
+Experiments/yue改图/group_difficulty_comparison.csv
+Experiments/yue改图/detailed_analysis.xlsx
+
+# === Root-level non-essential files ===
+*.pdf
+*.pkl
+*.zip
+*.png
+repopackpy-output.txt
+/RankLLM_question_difficulty.json
+/RankLLM_Model_difficulty.json
+tinybench.pdf
+
+# === Server ===
+Server/
+
+# === Other ===
+.gitignore.txt

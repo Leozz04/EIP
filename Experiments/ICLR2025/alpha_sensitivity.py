@@ -295,8 +295,7 @@ def import_metabench() -> Tuple[np.ndarray, List[str]]:
     }
 
     metadata_cols = {"metabench_id", "original_benchmark", "original_id"}
-    repo_root = Path(__file__).resolve().parents[2]
-    file_path = repo_root / "Experiments/Algorithm/MAIN_0125.json"
+    file_path = Path(__file__).resolve().parent / "MAIN_0125.json"
     rows = []
     with file_path.open("r", encoding="utf-8") as fh:
         for line in fh:

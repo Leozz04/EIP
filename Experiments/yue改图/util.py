@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -127,7 +129,7 @@ model_info = {
 
 
 def import_metabench():
-    file_path = "/Users/Leo/Documents/GitHub/Metabench/Experiments/Algorithm/MAIN_0125.json"
+    file_path = str(Path(__file__).resolve().parent / ".." / "ICLR2025" / "MAIN_0125.json")
     df = pd.read_json(file_path, lines=True)
 
     metadata_cols = ["metabench_id", "original_benchmark", "original_id"]

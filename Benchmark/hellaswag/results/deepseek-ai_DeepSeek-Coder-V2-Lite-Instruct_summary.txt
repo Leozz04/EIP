@@ -1,3 +1,0 @@
-Average accuracy 0.3125
-Average accuracy 0.3971
-Average accuracy 0.3964

@@ -87,13 +87,13 @@ def parse_args() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model-file",
         type=str,
-        default="Experiments/Algorithm/Ranked_question/RankLLM_Model_difficulty.json",
+        default=str(Path(__file__).resolve().parent / "RankLLM_Model_difficulty.json"),
         help="Path to RankLLM model performance JSONL file.",
     )
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default="Experiments/Algorithm/MAIN_0125.json",
+        default=str(Path(__file__).resolve().parent / "MAIN_0125.json"),
         help="MetaBench dataset used to derive correctness matrix.",
     )
     parser.add_argument(

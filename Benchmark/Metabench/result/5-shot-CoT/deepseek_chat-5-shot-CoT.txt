@@ -1,4 +1,0 @@
-Average accuracy for dataset GPQA-0.7751
-Average accuracy for dataset GPQA-0.7751
-Average accuracy for dataset GPQA-0.7755
-Average accuracy for dataset BBH-0.7758
