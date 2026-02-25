@@ -14,8 +14,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 from scipy.stats import pearsonr, spearmanr
 
-# Reuse RankLLM utilities from local RankLLM_gpu.py
-from RankLLM_gpu import (
+from rankllm.rankllm import (
     compute_stationary_distributions_bipartite,
     filter_questions,
 )
@@ -190,9 +189,9 @@ def main():
             raise SystemExit(f"Correctness must be between 0 and 1 (or 0-100 as percent): got {token}")
         corr_rates.append(val)
 
-    base_dir = Path(__file__).parent
-    data_path = Path(args.input) if args.input else (base_dir / "MAIN_0125.json")
-    output_path = Path(args.out) if args.out else (base_dir / "simulate_super_model_results.json")
+    from experiments.common import DATA_DIR, RESPONSE_MATRIX
+    data_path = Path(args.input) if args.input else RESPONSE_MATRIX
+    output_path = Path(args.out) if args.out else (DATA_DIR / "simulate_super_model_results.json")
 
     print("=" * 80)
     print("Load original matrix")

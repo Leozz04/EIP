@@ -87,13 +87,13 @@ def parse_args() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model-file",
         type=str,
-        default=str(Path(__file__).resolve().parent / "RankLLM_Model_difficulty.json"),
+        default=str(Path(__file__).resolve().parents[2] / "data" / "RankLLM_Model_difficulty.json"),
         help="Path to RankLLM model performance JSONL file.",
     )
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default=str(Path(__file__).resolve().parent / "MAIN_0125.json"),
+        default=str(Path(__file__).resolve().parents[2] / "data" / "response_matrix.jsonl"),
         help="MetaBench dataset used to derive correctness matrix.",
     )
     parser.add_argument(
@@ -134,7 +134,7 @@ def resolve_path(path_str: str) -> Path:
     path = Path(path_str)
     if path.is_absolute():
         return path
-    repo_root = Path(__file__).resolve().parents[2]
+    from experiments.common import REPO_ROOT as repo_root
     return repo_root / path
 
 

@@ -1,11 +1,15 @@
-
+import json
 import seaborn as sns
 import matplotlib.pyplot as plt
 from scipy import stats
-from util import model_info
-from RankLLM import compute_stationary_distributions_bipartite
+from pathlib import Path
+from rankllm.rankllm import compute_stationary_distributions_bipartite
 import numpy as np
 import pandas as pd
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+with open(_REPO_ROOT / "rankllm" / "model_info.json") as _f:
+    model_info = json.load(_f)
 
 def calculate_group_difficulty(df, model_groups, short_to_column):
     group_difficulty = {}
@@ -310,8 +314,8 @@ def plot_group_comparisons(corr_df, stats_df):
 
 
 if __name__ == "__main__":
-    metabench_path = "MAIN_0125.json"
-    df = pd.read_json(metabench_path, lines=True)
+    from experiments.common import RESPONSE_MATRIX
+    df = pd.read_json(str(RESPONSE_MATRIX), lines=True)
     # 初始设置（复用你的原始代码中的变量）
     metadata_cols = ["metabench_id", "original_benchmark", "original_id"]
     all_columns = df.columns.tolist()

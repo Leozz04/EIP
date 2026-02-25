@@ -10,12 +10,10 @@ from typing import Dict, List, Tuple
 from scipy.stats import pearsonr, spearmanr
 import sys
 
-# Import RankLLM functions from RankLLM_gpu.py
-sys.path.insert(0, str(Path(__file__).parent))
-from RankLLM_gpu import (
+from rankllm.rankllm import (
     compute_stationary_distributions_bipartite,
     filter_questions,
-    import_metabench
+    load_response_matrix,
 )
 
 def short_model_name(column: str) -> str:
@@ -162,12 +160,10 @@ def compute_contributions_for_question(
     return result
 
 def main():
-    base_dir = Path(__file__).parent
-    
-    # File paths
-    original_path = base_dir / "MAIN_0125.json"
-    modified_path = base_dir / "MAIN_0125_with_copies.json"
-    model_difficulty_path = base_dir / "RankLLM_Model_difficulty.json"
+    from experiments.common import RESPONSE_MATRIX, RESPONSE_MATRIX_WITH_COPIES, MODEL_DIFFICULTY_JSON
+    original_path = RESPONSE_MATRIX
+    modified_path = RESPONSE_MATRIX_WITH_COPIES
+    model_difficulty_path = MODEL_DIFFICULTY_JSON
     
     print("=" * 80)
     print("Step 1: Computing old question difficulties (original data)")

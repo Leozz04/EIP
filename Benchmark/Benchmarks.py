@@ -1,12 +1,12 @@
 import os
 from abc import ABC, abstractmethod
-from config.Servers import Server
+from config.paths import get_base_path
 from config.utils import *
 
 class Benchmarks(ABC):
     def __init__(self, dataset_name):
         self.dataset_name = dataset_name
-        self.base_path = os.path.join(Server().base_path, "Benchmark",self.dataset_name)
+        self.base_path = os.path.join(get_base_path(), "Benchmark", self.dataset_name)
         self.result_path = os.path.join(self.base_path, "results")
         self.data_path = os.path.join(self.base_path, "dataset")
         self.logger = setup_logging("Benchmark")

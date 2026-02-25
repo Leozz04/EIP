@@ -224,8 +224,8 @@ def resolve_output_path(path_str: str) -> Path:
     """Resolve relative paths against the repository root and ensure parents exist."""
     path = Path(path_str)
     if not path.is_absolute():
-        repo_root = Path(__file__).resolve().parents[2]
-        path = repo_root / path
+        from experiments.common import REPO_ROOT
+        path = REPO_ROOT / path
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -295,7 +295,8 @@ def import_metabench() -> Tuple[np.ndarray, List[str]]:
     }
 
     metadata_cols = {"metabench_id", "original_benchmark", "original_id"}
-    file_path = Path(__file__).resolve().parent / "MAIN_0125.json"
+    from experiments.common import RESPONSE_MATRIX
+    file_path = RESPONSE_MATRIX
     rows = []
     with file_path.open("r", encoding="utf-8") as fh:
         for line in fh:

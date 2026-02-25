@@ -40,22 +40,16 @@ Benchmark/gsm8k/
 Benchmark/gpqa/
 Benchmark/Metabench/config/
 
-# === Experiments - non-paper directories ===
-Experiments/Algorithm/
-Experiments/Images/
-Experiments/.DS_Store
-Experiments/iclr2026_conference.tex
-Experiments/yue改图 2.zip
+# === Environment (API keys) ===
+.env
 
-# === Large/regenerable data in ICLR2025 ===
-Experiments/ICLR2025/MAIN_0125_with_copies.json
-Experiments/ICLR2025/irt_scores.json
-Experiments/ICLR2025/contribution_ratio_analysis.json
-
-# === Duplicate/generated data in yue改图 ===
-Experiments/yue改图/MAIN_0125.json
-Experiments/yue改图/group_difficulty_comparison.csv
-Experiments/yue改图/detailed_analysis.xlsx
+# === Experiments / optional outputs ===
+experiments/.DS_Store
+data/response_matrix_with_copies.jsonl
+data/irt_scores*.json
+data/contribution_ratio_analysis.json
+data/*.xlsx
+data/*.pkl
 
 # === Root-level non-essential files ===
 *.pdf
@@ -72,3 +66,4 @@ Server/
 
 # === Other ===
 .gitignore.txt
+AGENTS.md

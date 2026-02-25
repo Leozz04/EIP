@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 
 from httpx import options
 
+from config.paths import get_base_path
 from config.utils import *
 from config.prompt import *
 from config.pred_extraction import *
@@ -38,9 +39,9 @@ q_id, str, dataset, str, split, str, _id, str, answer, str, question, str, suppo
 class CoTBench(ABC):
     def __init__(self, dataset_name):
         self.dataset_name = dataset_name
-        self.base_path = os.path.join(Server().base_path, "Benchmark")
+        self.base_path = os.path.join(get_base_path(), "Benchmark")
 
-        self.result_path = os.path.join(self.base_path, "Metabench","result")
+        self.result_path = os.path.join(self.base_path, "Metabench", "result")
         self.data_path = os.path.join(self.base_path, "Metabench", "data")
         self.examples = {"test": [], "val": []}
 

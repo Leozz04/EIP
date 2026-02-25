@@ -20,7 +20,7 @@ Defaults: ratio_threshold=0.7, min_abs_diff=30 tokens.
 
 Outputs:
 - By default writes:
-  Experiments/ICLR2025/length_paradox_pairs.csv
+  data/length_paradox_pairs.csv (or --out)
   with columns:
     q1_id,q2_id,human,len1,len2,abs_diff,shorter,shorter_is_human_harder,ratio_ok,abs_ok,dataset1,dataset2
 """
@@ -32,21 +32,8 @@ import sys
 from typing import Dict, Tuple, Any, List, Callable
 
 # Prefer repo utilities for path resolution and JSON reading
-try:
-    # Ensure repo root on sys.path when running as a script from a subdir
-    _here = os.path.dirname(os.path.abspath(__file__))
-    _probe = _here
-    for _ in range(4):
-        if os.path.exists(os.path.join(_probe, "setup.py")):
-            if _probe not in sys.path:
-                sys.path.insert(0, _probe)
-            break
-        _probe = os.path.dirname(_probe)
-    from config.Servers import Server
-    from config.utils import json_loader
-except Exception as e:
-    print("Failed to import repo utilities. Ensure you run within the Metabench repo.", file=sys.stderr)
-    raise
+from config.paths import get_base_path
+from config.utils import json_loader
 
 def guess_question_text(item: Dict[str, Any]) -> str:
     """
@@ -106,8 +93,8 @@ def load_metabench_index() -> Dict[int, Dict[str, Any]]:
     """
     Load MetaBench_test.json and index by q_id.
     """
-    base_path = Server().base_path
-    meta_path = os.path.join(base_path, "Benchmark", "Metabench", "data", "MetaBench_test.json")
+    base_path = get_base_path()
+    meta_path = str(base_path / "Benchmark" / "Metabench" / "data" / "MetaBench_test.json")
     if not os.path.exists(meta_path):
         raise FileNotFoundError(f"MetaBench_test.json not found at {meta_path}")
     data = json_loader(meta_path)
@@ -254,8 +241,9 @@ def main():
                         help="shorter_len <= longer_len * ratio_threshold (default 0.7)")
     parser.add_argument("--min-abs-diff", type=int, default=30,
                         help="Require at least this many tokens difference (default 30).")
-    parser.add_argument("--out", type=str, default="Experiments/ICLR2025/length_paradox_pairs.csv",
-                        help="Output CSV of all pairs with flags (default: Experiments/ICLR2025/length_paradox_pairs.csv)")
+    from experiments.common import DATA_DIR
+    parser.add_argument("--out", type=str, default=str(DATA_DIR / "length_paradox_pairs.csv"),
+                        help="Output CSV of all pairs with flags")
     parser.add_argument("--only-paradox", action="store_true",
                         help="If set, write only paradox rows to the output CSV.")
     args = parser.parse_args()

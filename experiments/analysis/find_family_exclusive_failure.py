@@ -73,7 +73,7 @@ def parse_args() -> argparse.ArgumentParser:
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default="Experiments/ICLR2025/MAIN_0125.json",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "response_matrix.jsonl"),
         help="MetaBench dataset JSONL (ICLR2025 version).",
     )
     parser.add_argument(
@@ -122,7 +122,7 @@ def resolve_path(path_str: str) -> Path:
     if p.is_absolute():
         return p
     # Repo root = two levels up from this file
-    repo_root = Path(__file__).resolve().parents[2]
+    from experiments.common import REPO_ROOT as repo_root
     return repo_root / p
 
 

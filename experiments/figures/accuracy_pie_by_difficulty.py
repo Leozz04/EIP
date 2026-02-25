@@ -254,5 +254,7 @@ def main(file_path):
 
 
 if __name__ == "__main__":
-
-    main("detailed_analysis.xlsx")
+    from pathlib import Path
+    from experiments.common import DATA_DIR
+    default_xlsx = DATA_DIR / "detailed_analysis.xlsx"
+    main(str(default_xlsx) if default_xlsx.exists() else "detailed_analysis.xlsx")

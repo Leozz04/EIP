@@ -71,8 +71,8 @@ def resolve_path(path_str: str) -> Path:
     path = Path(path_str)
     if path.is_absolute():
         return path
-    repo_root = Path(__file__).resolve().parents[2]
-    return repo_root / path
+    from experiments.common import REPO_ROOT
+    return REPO_ROOT / path
 
 
 def load_metabench_data(path: Path) -> MetaBenchData:
@@ -217,7 +217,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default=str(Path(__file__).resolve().parent / "MAIN_0125.json"),
+        default=str(Path(__file__).resolve().parents[2] / "data" / "response_matrix.jsonl"),
         help="MetaBench dataset file.",
     )
     parser.add_argument(

@@ -51,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset-file",
         type=str,
-        default="Experiments/ICLR2025/MAIN_0125.json",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "response_matrix.jsonl"),
         help="MetaBench dataset containing model correctness (JSONL).",
     )
     parser.add_argument(
@@ -97,10 +97,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def resolve_path(path_str: str) -> Path:
+    from experiments.common import REPO_ROOT
     path = Path(path_str)
     if path.is_absolute():
         return path
-    return Path(__file__).resolve().parents[2] / path
+    return REPO_ROOT / path
 
 
 def short_model_name(column: str) -> str:

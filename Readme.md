@@ -1,280 +1,133 @@
-# Benchmarking AI Models on the HellaSwag Dataset
+# MetaBench & RankLLM
 
-## Introduction
+## Overview
 
-This project provides a framework to benchmark and compare the performance of different AI language models on the [HellaSwag dataset](https://rowanzellers.com/hellaswag/). The models included are from:
+- **RankLLM** is a difficulty-aware ranking method: it takes a response matrix (which models got which questions right/wrong) and computes model abilities and question difficulties via a bipartite random-walk process. Outputs are model scores and question difficulties suitable for analysis and benchmarking.
+- **MetaBench** is a unified benchmark: one question set, multiple models, and a shared **response matrix** (one row per question, one column per model, values 0/1 for incorrect/correct). The response matrix is the main input to RankLLM and to downstream experiments.
 
-- **OpenAI** (e.g., GPT-4)
-- **Google's Gemini models**
-- **DeepSeek's models**
+This repository contains the benchmark orchestration (MetaBench, HellaSwag, etc.), the RankLLM algorithm, scripts to build the response matrix from per-model result files, and optional experiment/analysis scripts and figures.
 
-The framework uses a common interface (`ModelAPI`) to interact with each model and performs batch inference to evaluate model performance on the HellaSwag dataset.
+## Environment variables
 
-## Table of Contents
+Set these in a `.env` file (copy from `.env.example`) or in your shell. **Do not commit API keys.**
 
-- [Project Structure](#project-structure)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-  - [Running Benchmark for Gemini Models](#running-benchmark-for-gemini-models)
-  - [Running Benchmark for OpenAI Models](#running-benchmark-for-openai-models)
-  - [Running Benchmark for DeepSeek Models](#running-benchmark-for-deepseek-models)
-- [Code Overview](#code-overview)
-  - [ModelAPI.py](#modelapipy)
-  - [Gemini_family.py](#gemini_familypy)
-  - [OpenAI_family.py](#openai_familypy)
-  - [Deepseek_family.py](#deepseek_familypy)
-- [Dataset](#dataset)
-- [Logging](#logging)
-- [Results](#results)
-- [Notes](#notes)
-- [Contributing](#contributing)
-- [License](#license)
-- [Acknowledgments](#acknowledgments)
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `METABENCH_ROOT` | Repository root; used for Benchmark, API, config, and logs. | `/path/to/Metabench` |
+| `RANKLLM_INPUT` | Default path to the response-matrix JSONL file. | `data/response_matrix.jsonl` |
+| `RANKLLM_OUTPUT_DIR` | Default directory for RankLLM model/question score outputs. | `data` |
+| `OPENAI_API_KEY` | OpenAI API key (for benchmark inference). | (set in env only) |
+| `GOOGLE_API_KEY` | Google API key (for Gemini benchmark inference). | (set in env only) |
+| `DEEPSEEK_API_KEY` | DeepSeek API key (for DeepSeek benchmark inference). | (set in env only) |
 
-## Project Structure
-
-```
-├── ModelAPI.py
-├── Gemini_family.py
-├── OpenAI_family.py
-├── Deepseek_family.py
-├── __pycache__/
-│   └── ModelAPI.cpython-311.pyc
-├── config/
-│   ├── Servers.py
-│   └── utils.py
-├── Benchmark/
-│   └── Hellaswag.py
-└── README.md
-```
-
-- `ModelAPI.py`: Defines the abstract base class `ModelAPI` which provides the common interface for all models.
-- `Gemini_family.py`: Implements the `GeminiAPI` class for interacting with Google's Gemini models.
-- `OpenAI_family.py`: Implements the `OpenAI_API` class for interacting with OpenAI's models.
-- `Deepseek_family.py`: Implements the `DeepSeekAPI` class for interacting with DeepSeek's models.
-- `Benchmark/Hellaswag.py`: Contains the `Hellaswag_Dataset` class for loading and processing the HellaSwag dataset.
-- `config/Servers.py`: Contains server configurations.
-- `config/utils.py`: Utility functions for the project.
-
-## Requirements
-
-- Python 3.7 or higher
-- Required Python packages (listed in `requirements.txt`)
+See `.env.example` for a template.
 
 ## Installation
 
-1. **Clone the repository**
-
+1. Clone the repository and enter it:
    ```bash
-   git clone https://github.com/yourusername/yourproject.git
-   cd yourproject
+   git clone https://github.com/yourusername/Metabench.git
+   cd Metabench
    ```
 
-2. **Install dependencies**
-
-   Install the required Python packages:
-
+2. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
 
-   **Required Packages:**
+3. Copy the env template and set at least `METABENCH_ROOT` (and API keys if you will run benchmarks):
+   ```bash
+   cp .env.example .env
+   # Edit .env: set METABENCH_ROOT to the repo path and add API keys as needed.
+   ```
 
-   - `requests`
-   - `google-generativeai`
-   - `openai`
-   - `tqdm`
-   - `logging`
-   - `multiprocessing`
-   - `concurrent.futures`
+## How to run RankLLM
 
-## Configuration
+- **Input**: A response-matrix file in MAIN_0125-style JSONL (see [Response matrix format](#response-matrix-format) below). One JSON object per line; each object has `metabench_id`, `original_benchmark`, `original_id`, and one key per model with value `0` or `1`.
+- **Output**: Under the chosen output directory, RankLLM writes:
+  - `RankLLM_Model_difficulty.json` — model performance scores (JSONL: `model_id`, `performance`).
+  - `RankLLM_question_difficulty.json` — question difficulties (JSONL).
 
-Before running the project, ensure you have the necessary API keys for the models you intend to use.
-
-- **OpenAI API Key**: Required for interacting with OpenAI models.
-- **Google API Key**: Required for interacting with Gemini models.
-- **DeepSeek API Key**: Required for interacting with DeepSeek models.
-
-Update the API keys in the respective files:
-
-- In `Gemini_family.py`, update `self.api_key` with your Google API key.
-- In `OpenAI_family.py`, update `self.api_key` with your OpenAI API key.
-- In `Deepseek_family.py`, update `self.api_key` with your DeepSeek API key.
-
-**Security Note**: Never hardcode API keys in code that will be shared publicly. Consider using environment variables or a configuration file that is not checked into version control.
-
-## Usage
-
-### Running Benchmark for Gemini Models
-
-To run the benchmark for Gemini models:
+**Command (from repo root):**
 
 ```bash
-python Gemini_family.py
+python -m rankllm.rankllm --input data/response_matrix.jsonl --output-dir data [--no-gpu] [--damping 0.85]
 ```
 
-This will:
+Optional: `--model-info rankllm/model_info.json` to restrict to models in that file; `--no-gpu` to force CPU; `--damping` for the random-walk damping factor (default 0.85).
 
-- Instantiate `GeminiAPI` objects for the models `gemini-1.5-pro-latest` and `gemini-1.5-flash-latest`.
-- Set up logging.
-- Perform batch inference on the HellaSwag dataset.
-- Save the results to the specified directory.
+## How to run benchmarks
 
-### Running Benchmark for OpenAI Models
+- **Benchmark code** lives under `Benchmark/`: `MetaBench.py`, `Hellaswag.py`, `Benchmarks.py`. They load data, generate prompts, and define result layout.
+- **Inference** is run via the API runners in `API/` (e.g. `OpenAI_family.py`, `Gemini_family.py`, `Deepseek_family.py`), which use `ModelAPI` and read API keys from the environment.
+- **Results** are written under the base path (from `METABENCH_ROOT` or repo root), e.g. `Benchmark/Metabench/result/` for MetaBench. Per-model result files are typically named like `Metabench_<model>_res.json` or `{model}_res.json`.
 
-To run the benchmark for OpenAI models:
+Run a benchmark (example for Gemini):
 
 ```bash
-python OpenAI_family.py
+python API/Gemini_family.py
 ```
 
-This will:
+See `AGENTS.md` and `Benchmark/Readme.md` for more details.
 
-- Instantiate `OpenAI_API` objects for the models `gpt4o` and `gpt4o-mini`.
-- Set up logging.
-- Perform batch inference on the HellaSwag dataset using multiprocessing.
-- Save the results to the specified directory.
+## How to parse benchmark results into a response matrix
 
-### Running Benchmark for DeepSeek Models
+Per-model result files must expose at least:
 
-To run the benchmark for DeepSeek models:
+- An identifier per sample (e.g. `guid` or `q_id`) that can be aligned to the canonical question list.
+- A correctness field: either `is_equal` (0/1) or a way to derive it from `pred` and the label.
+
+**Command:**
 
 ```bash
-python Deepseek_family.py
+python scripts/build_response_matrix.py --questions Benchmark/Metabench/data/MetaBench_test.json --results-dir Benchmark/Metabench/result --output data/response_matrix.jsonl
 ```
 
-This will:
+This produces a single JSONL file in MAIN_0125-style format: one line per question, with `metabench_id`, `original_benchmark`, `original_id`, and one column per model with value `0` or `1`. See the script docstring for the exact expected schema of the per-model JSON files.
 
-- Instantiate `DeepSeekAPI` objects for the models `deepseek-coder` and `deepseek-chat`.
-- Set up logging.
-- Perform batch inference on the HellaSwag dataset using multiprocessing.
-- Save the results to the specified directory.
+## Full pipeline (end-to-end)
 
-## Code Overview
+1. Set environment variables (e.g. copy `.env.example` to `.env`, set `METABENCH_ROOT` and API keys).
+2. Run benchmarks: execute the API runners for each model so that per-model result JSONs are written under the result directory.
+3. Build the response matrix:
+   ```bash
+   python scripts/build_response_matrix.py --questions Benchmark/Metabench/data/MetaBench_test.json --results-dir Benchmark/Metabench/result --output data/response_matrix.jsonl
+   ```
+4. Run RankLLM:
+   ```bash
+   python -m rankllm.rankllm --input data/response_matrix.jsonl --output-dir data
+   ```
+5. (Optional) Run experiments or figures under `experiments/` using `data/` and the RankLLM outputs (e.g. `data/RankLLM_Model_difficulty.json`, `data/response_matrix.jsonl`).
 
-### ModelAPI.py
+## Response matrix format (MAIN_0125-style)
 
-Defines the abstract base class `ModelAPI`, which provides the following methods:
+- One JSON object per line (JSONL).
+- Each object has:
+  - `metabench_id`, `original_benchmark`, `original_id` — question metadata.
+  - One key per model; value `0` (incorrect) or `1` (correct).
 
-- `setup_logging()`: Sets up logging for the model.
-- `run_batch_inference()`: Runs batch inference and computes accuracy.
-- `generate_cot_prompt(curr_item)`: Generates a prompt for the model based on the current item.
-- `batch_inference(batch_size=8, test=0)`: Performs batch inference using multithreading.
-- `get_single_inference(prompt)`: Abstract method to be implemented by subclasses to get inference from the model.
-- `client()`: Abstract method to be implemented by subclasses to return the model client.
-- `save_res(results)`: Saves the results and computes accuracy.
+Row order should match the canonical question list (e.g. from `MetaBench_test.json`) so that IDs align across scripts.
 
-**Key Features:**
+## Repository layout
 
-- **Concurrency**: Uses `ThreadPoolExecutor` for efficient batch processing.
-- **Logging**: Each model sets up its own logger to record progress and errors.
-- **Error Handling**: Catches and logs exceptions during API calls.
-- **Result Saving**: Saves results incrementally and sorts them upon completion.
+```
+Metabench/
+  .env.example           # Env var template
+  Readme.md              # This file
+  requirements.txt
+  setup.py
+  AGENTS.md              # Repo and agent guidelines
+  config/                # Paths (paths.py), utils, prompt, pred_extraction, math_judger, logging
+  rankllm/               # RankLLM entry point: rankllm.py (CLI), model_info.json (optional)
+  Benchmark/             # Datasets and orchestration (MetaBench, HellaSwag, etc.); data under Benchmark/Metabench/data/
+  scripts/               # build_response_matrix.py (per-model results → response matrix JSONL)
+  experiments/           # Algorithm, analysis, baselines, simulations, figures (optional)
+  data/                  # Shared data: response_matrix.jsonl, RankLLM outputs, other artifacts
+  API/                   # Model wrappers and batch runners (OpenAI, Gemini, DeepSeek, etc.)
+```
 
-### Gemini_family.py
+## License and acknowledgments
 
-Implements `GeminiAPI`, a subclass of `ModelAPI`, for interacting with Gemini models using Google's Generative AI Python client library (`google.generativeai`).
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-**Key Methods:**
-
-- `client()`: Returns a `GenerativeModel` object for the specified Gemini model.
-- `get_single_inference(prompt)`: Sends the prompt to the Gemini model and returns the response.
-- `batch_inference()`: Performs batch inference and handles logging.
-
-**Usage:**
-
-- Instantiate `GeminiAPI` with the desired model name.
-- Call `batch_inference()` to run the benchmark.
-
-### OpenAI_family.py
-
-Implements `OpenAI_API`, a subclass of `ModelAPI`, for interacting with OpenAI models using the `requests` library.
-
-**Key Methods:**
-
-- `client()`: Returns `None` as the client is not used directly.
-- `get_single_inference(prompt)`: Sends the prompt to the OpenAI model via HTTP POST request and returns the response.
-- `batch_inference()`: Performs batch inference using multiprocessing.
-
-**Usage:**
-
-- Instantiate `OpenAI_API` with the desired model name.
-- Call `batch_inference()` to run the benchmark.
-
-### Deepseek_family.py
-
-Implements `DeepSeekAPI`, a subclass of `ModelAPI`, for interacting with DeepSeek models using the `openai` library with a custom base URL.
-
-**Key Methods:**
-
-- `client()`: Returns an `OpenAI` client configured for DeepSeek's API.
-- `get_single_inference(prompt)`: Sends the prompt to the DeepSeek model and returns the response.
-- `batch_inference()`: Performs batch inference using multiprocessing.
-
-**Usage:**
-
-- Instantiate `DeepSeekAPI` with the desired model name.
-- Call `batch_inference()` to run the benchmark.
-
-## Dataset
-
-The [HellaSwag dataset](https://rowanzellers.com/hellaswag/) is used for benchmarking. It is a commonsense reasoning dataset that requires models to choose the most plausible continuation of a given scenario.
-
-- **Dataset Class**: `Hellaswag_Dataset` in `Benchmark/Hellaswag.py`.
-- **Functionality**:
-  - Loads and processes the dataset.
-  - Provides methods to generate prompts and validate results.
-
-Ensure you have the HellaSwag dataset available in the appropriate directory specified in the `Server` configuration.
-
-## Logging
-
-Logging is set up in each family file to record the progress and any errors during batch inference. Logs are saved in the `log` directory under the base path.
-
-- **Log Format**: Includes timestamp, process name, log level, and message.
-- **Log Files**: Separate log files for each model (e.g., `gemini-1.5-pro-latest.log`).
-
-## Results
-
-Results of the benchmarking are saved in the `result` directory under the dataset base path. Each model's results are saved in a JSON file named `{model_name}_res.json`.
-
-- **Result Contents**:
-  - `guid`: Unique identifier for the sample.
-  - `pred`: Model's prediction.
-  - `is_equal`: Indicator if the prediction matches the label (1 for correct, 0 for incorrect).
-  - `model_outputs`: Raw output from the model.
-
-- **Accuracy File**: A text file `{model_name}.txt` contains the average accuracy.
-
-## Notes
-
-- **Error Handling**: The code includes error handling to catch and log any exceptions during API calls.
-- **Concurrency**: Batch inference is performed using multithreading (`ThreadPoolExecutor`) for efficiency.
-- **Multiprocessing**: In some scripts, multiprocessing is used to run inference for multiple models in parallel.
-- **Security**: API keys are hardcoded in the code for simplicity, but it's recommended to use environment variables or a secure method to handle API keys in production.
-
-## Contributing
-
-Contributions are welcome! If you find any issues or have suggestions for improvement, please:
-
-- Open an issue on the GitHub repository.
-- Submit a pull request with your changes.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- **HellaSwag Dataset**: [Rowan Zellers](https://rowanzellers.com/) and collaborators.
-- **OpenAI**: For providing the GPT series models.
-- **Google's Gemini Models**: For providing advanced AI capabilities.
-- **DeepSeek**: For their AI models and APIs.
-- **Contributors**: Everyone who has contributed to this project.
-
----
-
-**Disclaimer**: This project is for research and educational purposes. Ensure you comply with the terms of service and usage policies of the respective AI model providers when using their APIs.
+Acknowledgments: HellaSwag dataset (Rowan Zellers et al.); OpenAI, Google Gemini, and DeepSeek for model APIs; and all contributors to this repository.

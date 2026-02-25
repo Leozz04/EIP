@@ -318,10 +318,9 @@ def save_results(model_scores, question_difficulties, model_names, question_ids,
         json.dump(results, f, indent=2)
 
 def main():
-    # Load data
-    input_file = "MAIN_0125.json"
-    output_file = "irt_scores.json"
-    
+    from experiments.common import DATA_DIR, RESPONSE_MATRIX
+    input_file = str(RESPONSE_MATRIX)
+    output_file = str(DATA_DIR / "irt_scores.json")
     print("Loading data...")
     response_matrix, model_names, question_ids = load_json_data(input_file)
     

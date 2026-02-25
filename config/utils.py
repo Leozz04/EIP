@@ -1,5 +1,5 @@
 import os, json, logging
-from config.Servers import Server
+from config.paths import get_base_path
 
 def write_jsonl(data, jsonl_file_path, mode="w"):
     # dataset is a list, each of the item is json-serilizable
@@ -62,7 +62,7 @@ def get_model_list(input_dir):
 
 
 def setup_logging(model_name):
-    log_save_path = os.path.join(Server().base_path, "log", f'{model_name}.log')
+    log_save_path = str(get_base_path() / "log" / f'{model_name}.log')
     logger = logging.getLogger(model_name)  # Use a named logger for this model
     try:
         if not os.path.exists(os.path.dirname(log_save_path)):

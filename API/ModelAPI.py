@@ -11,7 +11,7 @@ from tqdm import tqdm
 import sys
 from abc import ABC, abstractmethod
 
-from config.Servers import Server
+from config.paths import get_base_path
 from Benchmark.Hellaswag import Hellaswag_Dataset
 from config.utils import *
 
@@ -19,7 +19,7 @@ class ModelAPI(ABC):
     def __init__(self, model_name: str, dataset):
         self.model_name = model_name
         self.dataset = dataset
-        self.base_path = os.path.join(Server().base_path, "API")
+        self.base_path = os.path.join(get_base_path(), "API")
         self.logger = setup_logging(self.model_name)
 
 

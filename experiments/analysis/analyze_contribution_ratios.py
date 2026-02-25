@@ -11,9 +11,7 @@ from typing import Dict, List, Tuple
 import sys
 from scipy import stats
 
-# Import RankLLM functions
-sys.path.insert(0, str(Path(__file__).parent))
-from RankLLM_gpu import (
+from rankllm.rankllm import (
     compute_stationary_distributions_bipartite,
     filter_questions,
 )
@@ -213,8 +211,8 @@ def print_statistics(data: List[float], label: str):
     print(f"  75th percentile: {np.percentile(data_arr, 75):.6f}")
 
 def main():
-    base_dir = Path(__file__).parent
-    modified_path = base_dir / "MAIN_0125_with_copies.json"
+    from experiments.common import RESPONSE_MATRIX_WITH_COPIES, DATA_DIR
+    modified_path = RESPONSE_MATRIX_WITH_COPIES
     
     print("=" * 80)
     print("Loading data and computing RankLLM difficulties and weights")
@@ -258,7 +256,7 @@ def main():
     print_statistics(bottom_sums, "Bottom 20% Contribution Ratio Sums")
     
     # Save results to JSON
-    output_path = base_dir / "contribution_ratio_analysis.json"
+    output_path = DATA_DIR / "contribution_ratio_analysis.json"
     results = {
         "top_20_percent_sums": top_sums,
         "bottom_20_percent_sums": bottom_sums,

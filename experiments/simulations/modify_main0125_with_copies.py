@@ -90,10 +90,10 @@ def modify_main0125(input_path: Path, output_path: Path, worst_models: List[str]
     print(f"Total models: {len(all_model_cols) + len(model_col_map) * 2}")
 
 def main():
-    base_dir = Path(__file__).parent
-    model_difficulty_path = base_dir / "RankLLM_Model_difficulty.json"
-    input_path = base_dir / "MAIN_0125.json"
-    output_path = base_dir / "MAIN_0125_with_copies.json"
+    from experiments.common import DATA_DIR, RESPONSE_MATRIX, RESPONSE_MATRIX_WITH_COPIES, MODEL_DIFFICULTY_JSON
+    model_difficulty_path = MODEL_DIFFICULTY_JSON
+    input_path = RESPONSE_MATRIX
+    output_path = RESPONSE_MATRIX_WITH_COPIES
     
     # Load model difficulties and find worst 10
     weights = load_model_difficulty(model_difficulty_path)
