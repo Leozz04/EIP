@@ -1,7 +1,7 @@
 """
 Analyze family dominance in question difficulty contributions across the whole dataset.
 
-For each question, distribute its RankLLM difficulty to the models that answered
+For each question, distribute its EIP difficulty to the models that answered
 incorrectly, with each model's share proportional to `weight / total_mistakes`
 (same attribution as in question_contribution_analysis.py for PMQ^T * pi_M).
 Then aggregate these contributions by model family (Qwen, Llama).
@@ -79,14 +79,14 @@ def parse_args() -> argparse.ArgumentParser:
     parser.add_argument(
         "--question-file",
         type=str,
-        default="Experiments/Algorithm/Ranked_question/RankLLM_question_difficulty.json",
-        help="RankLLM question difficulty. Supports JSONL (one object per line) or a single JSON array.",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "EIP_question_difficulty.json"),
+        help="EIP question difficulty. Supports JSONL (one object per line) or a single JSON array.",
     )
     parser.add_argument(
         "--model-file",
         type=str,
-        default="RankLLM_Model_difficulty.json",
-        help="RankLLM model performance/weights (JSON array at repo root).",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "EIP_Model_difficulty.json"),
+        help="EIP model performance/weights (JSON array).",
     )
     parser.add_argument(
         "--dominance-threshold",

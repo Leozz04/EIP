@@ -1,8 +1,8 @@
-# Metabench API Module
+# EIP API Module
 
 ## Overview
 
-The `API` directory in the **Metabench** project contains modules that provide a unified interface to interact with various AI language models from different providers. This allows for benchmarking and evaluating these models on datasets like [HellaSwag](https://rowanzellers.com/hellaswag/).
+The `API` directory in the **EIP** project contains modules that provide a unified interface to interact with various AI language models from different providers. This allows for benchmarking and evaluating these models on datasets like [HellaSwag](https://rowanzellers.com/hellaswag/).
 
 ## Contents
 
@@ -32,8 +32,8 @@ API/
 1. **Clone the Repository**
 
    ```bash
-   git clone https://github.com/yourusername/metabench.git
-   cd metabench/API
+   git clone https://github.com/yourusername/EIP.git
+   cd EIP/API
    ```
 
 2. **Install Dependencies**

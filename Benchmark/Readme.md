@@ -1,8 +1,8 @@
-# Metabench Benchmark Module
+# EIP Benchmark Module
 
 ## Overview
 
-The `Benchmark` directory in the **Metabench** project contains modules responsible for managing and processing datasets used for benchmarking AI models. Currently, it includes support for the [HellaSwag](https://rowanzellers.com/hellaswag/) dataset, which is utilized to evaluate the commonsense reasoning capabilities of various AI models.
+The `Benchmark` directory in the **EIP** project contains modules responsible for managing and processing datasets used for benchmarking AI models. Currently, it includes support for the [HellaSwag](https://rowanzellers.com/hellaswag/) dataset, which is utilized to evaluate the commonsense reasoning capabilities of various AI models.
 
 ## 目录结构
 
@@ -24,7 +24,7 @@ Benchmark/
 ### 前提条件
 
 - **Python 3.7** 或更高版本
-- 已安装 **Metabench API 模块**，以便与 `Benchmark` 模块交互
+- 已安装 **EIP API 模块**，以便与 `Benchmark` 模块交互
 - 所需的 Python 包（详见 `requirements.txt`）
 
 ### 安装步骤
@@ -32,8 +32,8 @@ Benchmark/
 1. **克隆仓库**
 
    ```bash
-   git clone https://github.com/yourusername/metabench.git
-   cd metabench/Benchmark
+   git clone https://github.com/yourusername/EIP.git
+   cd EIP/Benchmark
    ```
 
 2. **安装依赖**
@@ -156,7 +156,7 @@ if __name__ == '__main__':
 ## 致谢
 
 - **HellaSwag 数据集** 由 Rowan Zellers 及其合作者创建。
-- **Metabench 项目贡献者**: 感谢所有为本项目做出贡献的人。
+- **EIP 项目贡献者**: 感谢所有为本项目做出贡献的人。
 
 ---
 
@@ -164,11 +164,11 @@ if __name__ == '__main__':
 
 ---
 
-# Metabench Benchmark Module
+# EIP Benchmark Module
 
 ## Overview
 
-The `Benchmark` directory in the **Metabench** project contains modules responsible for managing and processing datasets used for benchmarking AI models. Currently, it includes support for the [HellaSwag](https://rowanzellers.com/hellaswag/) dataset, which is utilized to evaluate the commonsense reasoning capabilities of various AI models.
+The `Benchmark` directory in the **EIP** project contains modules responsible for managing and processing datasets used for benchmarking AI models. Currently, it includes support for the [HellaSwag](https://rowanzellers.com/hellaswag/) dataset, which is utilized to evaluate the commonsense reasoning capabilities of various AI models.
 
 ## Directory Structure
 
@@ -190,7 +190,7 @@ Benchmark/
 ### Prerequisites
 
 - **Python 3.7** or higher
-- **Metabench API Module** installed, to interact with the `Benchmark` modules
+- **EIP API Module** installed, to interact with the `Benchmark` modules
 - Required Python packages (listed in `requirements.txt`)
 
 ### Installation Steps
@@ -198,8 +198,8 @@ Benchmark/
 1. **Clone the Repository**
 
    ```bash
-   git clone https://github.com/yourusername/metabench.git
-   cd metabench/Benchmark
+   git clone https://github.com/yourusername/EIP.git
+   cd EIP/Benchmark
    ```
 
 2. **Install Dependencies**
@@ -324,7 +324,7 @@ This project is licensed under the MIT License. See the [LICENSE](../LICENSE) fi
 ## Acknowledgments
 
 - **HellaSwag Dataset** by Rowan Zellers and collaborators.
-- **Metabench Project Contributors**: Thank you to everyone who has contributed to this project.
+- **EIP Project Contributors**: Thank you to everyone who has contributed to this project.
 
 ---
 

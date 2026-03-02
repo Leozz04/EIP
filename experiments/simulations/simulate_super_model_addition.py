@@ -1,6 +1,6 @@
 """
 Simulate adding a new 'super model' that answers 99%+ of questions correctly,
-then recompute RankLLM rankings and analyze changes.
+then recompute EIP rankings and analyze changes.
 
 Outputs:
 - Console report with correlations, rank-change distributions, and summaries.
@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 from scipy.stats import pearsonr, spearmanr
 
-from rankllm.rankllm import (
+from eip.eip import (
     compute_stationary_distributions_bipartite,
     filter_questions,
 )

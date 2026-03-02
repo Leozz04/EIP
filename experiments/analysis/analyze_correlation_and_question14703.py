@@ -10,7 +10,7 @@ from typing import Dict, List, Tuple
 from scipy.stats import pearsonr, spearmanr
 import sys
 
-from rankllm.rankllm import (
+from eip.eip import (
     compute_stationary_distributions_bipartite,
     filter_questions,
     load_response_matrix,
@@ -58,7 +58,7 @@ def compute_question_difficulties(
     matrix: np.ndarray, 
     model_names: List[str] = None
 ) -> Tuple[np.ndarray, Dict[int, float], np.ndarray, Dict[str, float]]:
-    """Compute question difficulties and model weights using RankLLM."""
+    """Compute question difficulties and model weights using EIP."""
     all_correct, all_incorrect, filtered_data, _, _ = filter_questions(matrix)
     
     if filtered_data.shape[0] == 0:
@@ -420,4 +420,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

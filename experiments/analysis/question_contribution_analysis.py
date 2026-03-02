@@ -1,9 +1,9 @@
 """
-Sample RankLLM questions and attribute their difficulty scores to models.
+Sample EIP questions and attribute their difficulty scores to models.
 
-For each randomly selected MetaBench question, we distribute its RankLLM
+For each randomly selected MetaBench question, we distribute its EIP
 difficulty to the models that answered incorrectly. A model's share is
-proportional to its RankLLM weight (pi_M) divided by its total number of
+proportional to its EIP weight (pi_M) divided by its total number of
 mistakes, matching the `pi_Q = alpha * PMQ^T pi_M` formulation in
 `Experiments/Algorithm/RankLLM.py`, where `PMQ[m,q] = 1 / (# mistakes by m)`
 whenever model m fails question q.
@@ -64,7 +64,7 @@ class MetaBenchData:
 
 def parse_args() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Attribute RankLLM question difficulty to contributing models."
+        description="Attribute EIP question difficulty to contributing models."
     )
     parser.add_argument(
         "--num-questions",
@@ -81,14 +81,14 @@ def parse_args() -> argparse.ArgumentParser:
     parser.add_argument(
         "--question-file",
         type=str,
-        default="Experiments/Algorithm/Ranked_question/RankLLM_question_difficulty.json",
-        help="Path to RankLLM question difficulty JSONL file.",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "EIP_question_difficulty.json"),
+        help="Path to EIP question difficulty JSON file.",
     )
     parser.add_argument(
         "--model-file",
         type=str,
-        default=str(Path(__file__).resolve().parents[2] / "data" / "RankLLM_Model_difficulty.json"),
-        help="Path to RankLLM model performance JSONL file.",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "EIP_Model_difficulty.json"),
+        help="Path to EIP model performance JSON file.",
     )
     parser.add_argument(
         "--dataset-file",

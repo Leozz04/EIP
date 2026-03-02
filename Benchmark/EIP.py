@@ -41,8 +41,8 @@ class CoTBench(ABC):
         self.dataset_name = dataset_name
         self.base_path = os.path.join(get_base_path(), "Benchmark")
 
-        self.result_path = os.path.join(self.base_path, "Metabench", "result")
-        self.data_path = os.path.join(self.base_path, "Metabench", "data")
+        self.result_path = os.path.join(self.base_path, "EIP", "result")
+        self.data_path = os.path.join(self.base_path, "EIP", "data")
         self.examples = {"test": [], "val": []}
 
         self.subject = ""
@@ -50,7 +50,7 @@ class CoTBench(ABC):
 
     @abstractmethod
     def load_data(self):
-        test_path =os.path.join(self.data_path, "MetaBench_test.json")
+        test_path =os.path.join(self.data_path, "EIP_test.json")
         test_set = json_loader(test_path)
         if not os.path.exists(test_path):
             logger.error(f"File not found: {test_path}")
@@ -122,7 +122,13 @@ class CoTBench(ABC):
         #Takes in the examples for given dataset, and the path to model output path, and returns the examples that have not been answered by the model
         new_test_examples = []
 
-        model_name = model_output_path.split('MetaBench_')[1].split('.json')[0]
+        # Support both new/old file name prefixes.
+        if "EIP_" in model_output_path:
+            model_name = model_output_path.split("EIP_", 1)[1].split(".json")[0]
+        elif "MetaBench_" in model_output_path:
+            model_name = model_output_path.split("MetaBench_", 1)[1].split(".json")[0]
+        else:
+            model_name = os.path.splitext(os.path.basename(model_output_path))[0]
         if os.path.exists(model_output_path) and examples["test"]:
             logger.info(
                 f"Found existed results file for model-{model_name}, running through question check on {model_output_path}")
@@ -240,7 +246,7 @@ class CoTBench(ABC):
 
 class HellaSwag(CoTBench):
     """
-    A subclass for the HellaSwag dataset, integrated into MetaBench.
+    A subclass for the HellaSwag dataset, integrated into EIP.
     """
 
     def __init__(self, dataset_name="HellaSwag"):
@@ -819,4 +825,4 @@ if __name__ == '__main__':
         print(dataset.is_equal(refer, answer))
         counter += 1
         print(counter)
-    dataset.self_check(dataset.examples, "result/MetaBench_HellaSwag_res.json")
+    dataset.self_check(dataset.examples, "result/EIP_HellaSwag_res.json")

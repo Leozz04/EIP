@@ -31,14 +31,14 @@ log/
 firebase-debug.log
 
 # === Large benchmark results ===
-Benchmark/Metabench/result/
+Benchmark/EIP/result/
 Benchmark/hellaswag/
 Benchmark/MMLU_Pro/
 Benchmark/BBH/
 Benchmark/MATH/
 Benchmark/gsm8k/
 Benchmark/gpqa/
-Benchmark/Metabench/config/
+Benchmark/EIP/config/
 
 # === Environment (API keys) ===
 .env
@@ -57,6 +57,9 @@ data/*.pkl
 *.zip
 *.png
 repopackpy-output.txt
+/EIP_question_difficulty.json
+/EIP_Model_difficulty.json
+# Legacy names:
 /RankLLM_question_difficulty.json
 /RankLLM_Model_difficulty.json
 tinybench.pdf

@@ -1,8 +1,8 @@
-# Metabench API 模块
+# EIP API 模块
 
 ## 概述
 
-**Metabench** 项目中的 `API` 目录包含了与不同提供商的多种 AI 语言模型交互的模块。这些模块提供了一个统一的接口，用于基准测试和评估这些模型在诸如 [HellaSwag](https://rowanzellers.com/hellaswag/) 等数据集上的表现。
+**EIP** 项目中的 `API` 目录包含了与不同提供商的多种 AI 语言模型交互的模块。这些模块提供了一个统一的接口，用于基准测试和评估这些模型在诸如 [HellaSwag](https://rowanzellers.com/hellaswag/) 等数据集上的表现。
 
 ## 目录结构
 
@@ -33,8 +33,8 @@ API/
 1. **克隆仓库**
 
    ```bash
-   git clone https://github.com/yourusername/metabench.git
-   cd metabench/API
+   git clone https://github.com/yourusername/EIP.git
+   cd EIP/API
    ```
 
 2. **安装依赖**

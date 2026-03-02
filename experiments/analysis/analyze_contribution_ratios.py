@@ -11,7 +11,7 @@ from typing import Dict, List, Tuple
 import sys
 from scipy import stats
 
-from rankllm.rankllm import (
+from eip.eip import (
     compute_stationary_distributions_bipartite,
     filter_questions,
 )
@@ -58,7 +58,7 @@ def compute_question_difficulties_and_weights(
     matrix: np.ndarray, 
     model_names: List[str]
 ) -> Tuple[Dict[int, float], Dict[str, float]]:
-    """Compute question difficulties and model weights using RankLLM."""
+    """Compute question difficulties and model weights using EIP."""
     all_correct, all_incorrect, filtered_data, _, _ = filter_questions(matrix)
     
     if filtered_data.shape[0] == 0:
@@ -291,7 +291,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-
 
 
 

@@ -3,12 +3,12 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 from scipy import stats
 from pathlib import Path
-from rankllm.rankllm import compute_stationary_distributions_bipartite
+from eip.eip import compute_stationary_distributions_bipartite
 import numpy as np
 import pandas as pd
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-with open(_REPO_ROOT / "rankllm" / "model_info.json") as _f:
+with open(_REPO_ROOT / "eip" / "model_info.json") as _f:
     model_info = json.load(_f)
 
 def calculate_group_difficulty(df, model_groups, short_to_column):

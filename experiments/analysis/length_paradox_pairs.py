@@ -3,7 +3,7 @@
 Find pairs where the shorter question is labeled harder by humans.
 
 Inputs:
-- MetaBench_test.json: loaded via config.Servers.Server base path.
+- EIP_test.json: loaded via config.paths.get_base_path().
 - A pairs file (TSV/CSV/JSONL) with columns: q1_id, q2_id, human
   where human=1 means q1 harder; human=2 means q2 harder; 0 ignored.
 
@@ -37,8 +37,8 @@ from config.utils import json_loader
 
 def guess_question_text(item: Dict[str, Any]) -> str:
     """
-    Try to standardize the "question text" across different datasets inside MetaBench.
-    Primary key is 'question'; fallbacks handle variants seen in MetaBench.
+    Try to standardize the "question text" across different datasets inside EIP.
+    Primary key is 'question'; fallbacks handle variants seen in EIP.
     """
     # Primary
     if "question" in item and isinstance(item["question"], str):
@@ -91,12 +91,12 @@ def get_length_fn(metric: str = "chars", tokenizer_pref: str = "auto") -> Callab
 
 def load_metabench_index() -> Dict[int, Dict[str, Any]]:
     """
-    Load MetaBench_test.json and index by q_id.
+    Load EIP_test.json and index by q_id.
     """
     base_path = get_base_path()
-    meta_path = str(base_path / "Benchmark" / "Metabench" / "data" / "MetaBench_test.json")
+    meta_path = str(base_path / "Benchmark" / "EIP" / "data" / "EIP_test.json")
     if not os.path.exists(meta_path):
-        raise FileNotFoundError(f"MetaBench_test.json not found at {meta_path}")
+        raise FileNotFoundError(f"EIP_test.json not found at {meta_path}")
     data = json_loader(meta_path)
     index = {}
     missing = 0
@@ -230,7 +230,7 @@ def write_csv(path: str, rows: List[Dict[str, Any]]):
             writer.writerow(r)
 
 def main():
-    parser = argparse.ArgumentParser(description="Find length paradox pairs from MetaBench.")
+    parser = argparse.ArgumentParser(description="Find length paradox pairs from EIP.")
     parser.add_argument("--pairs", type=str, required=True,
                         help="Path to TSV/CSV/JSONL with columns q1_id,q2_id,human.")
     parser.add_argument("--metric", type=str, default="chars", choices=["chars", "tokens"],

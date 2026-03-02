@@ -1,5 +1,5 @@
 """
-RankLLM: standalone difficulty-aware ranking via bidirectional score propagation.
+EIP (Empirical Interaction Propagation): standalone difficulty-aware ranking via bidirectional score propagation.
 All I/O paths come from CLI args or environment variables (no hardcoded paths).
 """
 import argparse
@@ -17,7 +17,11 @@ METADATA_COLS = {"metabench_id", "original_benchmark", "original_id"}
 
 
 def _short_model_name(col: str) -> str:
-    return col.replace("MetaBench_", "").replace("-5-shot-CoT", "").split(".processed")[0]
+    for prefix in ("MetaBench_", "EIP_"):
+        if col.startswith(prefix):
+            col = col[len(prefix):]
+            break
+    return col.replace("-5-shot-CoT", "").split(".processed")[0]
 
 
 def load_response_matrix(input_path: str, model_info_path: str | None = None):
@@ -167,7 +171,7 @@ def store_pi_json(
     use_gpu: bool = True,
     damping: float = 0.85,
 ):
-    """Run RankLLM and write RankLLM_question_difficulty.json and RankLLM_Model_difficulty.json under output_dir."""
+    """Run EIP and write EIP_question_difficulty.json and EIP_Model_difficulty.json under output_dir."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     all_correct, all_incorrect, filtered_data, remaining_indices, _, _ = filter_questions(data)
@@ -185,14 +189,14 @@ def store_pi_json(
         {"metabench_id": int(qid), "difficulty": f"{extended_scores[qid]:.6f}"}
         for qid in order
     ]
-    question_path = output_dir / "RankLLM_question_difficulty.json"
+    question_path = output_dir / "EIP_question_difficulty.json"
     with open(question_path, "w") as f:
         json.dump(question_difficulty, f, indent=2)
     model_performance = []
     for name, perf in sorted(zip(model_names, pi_M), key=lambda x: x[1], reverse=True):
         short = _short_model_name(name)
         model_performance.append({"model_id": short, "performance": f"{perf:.4f}"})
-    model_path = output_dir / "RankLLM_Model_difficulty.json"
+    model_path = output_dir / "EIP_Model_difficulty.json"
     with open(model_path, "w") as f:
         json.dump(model_performance, f, indent=2)
     print(f"Wrote {question_path} and {model_path}")
@@ -205,20 +209,22 @@ def run(
     use_gpu: bool = True,
     damping: float = 0.85,
 ):
-    """Load response matrix, run RankLLM, write outputs. Paths from args or env."""
-    input_path = input_path or os.environ.get("RANKLLM_INPUT")
-    output_dir = output_dir or os.environ.get("RANKLLM_OUTPUT_DIR")
+    """Load response matrix, run EIP, write outputs. Paths from args or env."""
+    input_path = input_path or os.environ.get("EIP_INPUT") or os.environ.get("RANKLLM_INPUT")
+    output_dir = output_dir or os.environ.get("EIP_OUTPUT_DIR") or os.environ.get("RANKLLM_OUTPUT_DIR")
     if not input_path or not output_dir:
-        raise ValueError("Set --input and --output-dir, or RANKLLM_INPUT and RANKLLM_OUTPUT_DIR")
+        raise ValueError(
+            "Set --input and --output-dir, or EIP_INPUT/EIP_OUTPUT_DIR (legacy: RANKLLM_INPUT/RANKLLM_OUTPUT_DIR)"
+        )
     data, model_names = load_response_matrix(input_path, model_info_path)
     print(f"Loaded {data.shape[0]} questions, {len(model_names)} models")
     store_pi_json(data, model_names, output_dir, use_gpu=use_gpu, damping=damping)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="RankLLM: difficulty-aware ranking from response matrix JSONL")
-    parser.add_argument("--input", "-i", help="Path to response matrix JSONL (or set RANKLLM_INPUT)")
-    parser.add_argument("--output-dir", "-o", help="Directory for output JSON files (or set RANKLLM_OUTPUT_DIR)")
+    parser = argparse.ArgumentParser(description="EIP: difficulty-aware ranking from response matrix JSONL")
+    parser.add_argument("--input", "-i", help="Path to response matrix JSONL (or set EIP_INPUT)")
+    parser.add_argument("--output-dir", "-o", help="Directory for output JSON files (or set EIP_OUTPUT_DIR)")
     parser.add_argument("--model-info", help="Optional JSON: model_id list or dict for filtering columns")
     parser.add_argument("--no-gpu", action="store_true", help="Use CPU only")
     parser.add_argument("--damping", type=float, default=0.85, help="Damping factor alpha (default 0.85)")

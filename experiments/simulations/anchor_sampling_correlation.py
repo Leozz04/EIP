@@ -1,12 +1,12 @@
 """
 Select high-difficulty MetaBench anchor questions and evaluate how well
-they preserve RankLLM model rankings when only a small percentage of
+they preserve EIP model rankings when only a small percentage of
 questions (e.g., 5/10/20/30%) are used.
 
-This script ranks questions by RankLLM difficulty, then either keeps the
+This script ranks questions by EIP difficulty, then either keeps the
 hardest Z%, performs percentile-based stratified sampling (so anchors
 span easy-to-hard bands), or ignores difficulty entirely and samples
-uniformly at random. It recomputes RankLLM model abilities using only
+uniformly at random. It recomputes EIP model abilities using only
 those anchors, reports Spearman correlation plus average rank shift, and
 shows whether a "new model" scored on just the anchors
 would receive a stable ability estimate.
@@ -38,15 +38,15 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Sample top difficulty questions (anchor strata) and evaluate how "
-            "RankLLM rankings computed on those anchors correlate with the "
+            "EIP rankings computed on those anchors correlate with the "
             "full-question rankings."
         )
     )
     parser.add_argument(
         "--question-file",
         type=str,
-        default="Experiments/Algorithm/Ranked_question/RankLLM_question_difficulty.json",
-        help="Path to RankLLM question difficulty JSON (JSONL or JSON list).",
+        default=str(Path(__file__).resolve().parents[2] / "data" / "EIP_question_difficulty.json"),
+        help="Path to EIP question difficulty JSON (JSONL or JSON list).",
     )
     parser.add_argument(
         "--dataset-file",
@@ -114,7 +114,7 @@ def compute_stationary_distributions_bipartite(
     max_iter: int = 1000,
     tol: float = 1e-9,
 ) -> tuple[np.ndarray, np.ndarray, None]:
-    """CPU implementation of RankLLM's bipartite PageRank."""
+    """CPU implementation of EIP's bipartite PageRank."""
     Q, M = A_QM.shape
     if Q == 0 or M == 0:
         raise ValueError("Matrix must contain at least one question and one model.")
@@ -150,7 +150,7 @@ def compute_stationary_distributions_bipartite(
     max_q = np.max(pi_Q)
     max_m = np.max(pi_M)
     if max_q == 0 or max_m == 0:
-        raise ValueError("RankLLM stationary distribution collapsed to zero.")
+        raise ValueError("EIP stationary distribution collapsed to zero.")
     pi_Q_normalized = (pi_Q / max_q) * 100.0
     pi_M_normalized = (pi_M / max_m) * 100.0
     return pi_Q_normalized, pi_M_normalized, None
@@ -230,7 +230,7 @@ def compute_rankllm_model_scores(matrix: np.ndarray) -> np.ndarray:
 
     _, pi_M, _ = compute_stationary_distributions_bipartite(filtered_data)
     # pi_M length equals #models in the original matrix.
-    assert len(pi_M) == matrix.shape[1], "RankLLM returned unexpected number of model scores."
+    assert len(pi_M) == matrix.shape[1], "EIP returned unexpected number of model scores."
     return pi_M
 
 
@@ -373,7 +373,7 @@ def run_analysis(args: argparse.Namespace) -> List[Dict[str, object]]:
 
     results: List[Dict[str, object]] = []
     print(f"Loaded {len(metabench.question_ids)} questions, {len(metabench.model_names)} models.")
-    print(f"{len(difficulties)} questions have RankLLM difficulty scores.")
+    print(f"{len(difficulties)} questions have EIP difficulty scores.")
     rng = np.random.default_rng(args.seed)
 
     for percent in args.percents:

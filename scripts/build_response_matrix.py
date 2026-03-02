@@ -3,7 +3,7 @@ Build a single response-matrix JSONL (MAIN_0125-style) from per-model result fil
 
 Per-model result file schema (JSONL):
   Each line is a JSON object with at least:
-  - guid: str (e.g. "MetaBench-0") or q_id: int — identifies the question
+  - guid: str (e.g. "EIP-0") or q_id: int — identifies the question
   - is_equal: int (0 or 1) — 1 if model answer is correct
   Alternatively: pred and label; we set 1 if pred == label else 0.
 
@@ -65,10 +65,12 @@ def correct_from_result(item: dict) -> int:
 
 
 def model_name_from_filename(name: str) -> str:
-    """e.g. Metabench_gpt4o.json -> gpt4o; some_model_res.json -> some_model"""
+    """e.g. EIP_gpt4o.json -> gpt4o; some_model_res.json -> some_model"""
     name = Path(name).stem
-    if name.startswith("Metabench_"):
-        name = name.replace("Metabench_", "", 1)
+    for prefix in ("EIP_", "Metabench_"):
+        if name.startswith(prefix):
+            name = name.replace(prefix, "", 1)
+            break
     if name.endswith("_res"):
         name = name[:-4]
     return name
@@ -81,12 +83,12 @@ def main():
     parser.add_argument(
         "--questions", "-q",
         required=True,
-        help="Path to question list (MetaBench_test.json or similar JSON/JSONL).",
+        help="Path to question list (EIP_test.json or similar JSON/JSONL).",
     )
     parser.add_argument(
         "--results-dir", "-r",
         required=True,
-        help="Directory containing per-model result JSON files (e.g. Metabench_<model>.json).",
+        help="Directory containing per-model result JSON files (e.g. EIP_<model>.json).",
     )
     parser.add_argument(
         "--output", "-o",
