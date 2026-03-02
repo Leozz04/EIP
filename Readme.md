@@ -1,4 +1,4 @@
-# MetaBench & RankLLM
+# Empirical Interaction Propagation (EIP)
 
 ## Overview
 
